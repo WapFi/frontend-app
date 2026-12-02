@@ -1,46 +1,53 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
+import calendarIcon from "../../assets/calendar icon.svg";
 import NairaIcon from "../../assets/naira icon.svg";
-import RepaymentsSection from "./RepaymentsSection";
-import RepaymentProgressBar from "./RepaymentProgressBar";
+import plusIcon from "../../assets/plus icon.svg";
+import searchIcon from "../../assets/search icon.svg";
+import { DisbursedLoansProvider } from "../../context/DisbursedLoansContext";
+// import { use_UserData } from "../../context/UserContext";
 import CountdownTimer from "./CountdownTimer";
 import CreditScore from "./CreditScore";
-import Overview from "./Overview";
-import { useTranslation } from "react-i18next";
-import plusIcon from "../../assets/plus icon.svg";
-import calendarIcon from "../../assets/calendar icon.svg";
-import searchIcon from "../../assets/search icon.svg";
-import { Link } from "react-router-dom";
-import { use_UserData } from "../../context/UserContext";
-import { RepaymentsProvider } from "../../context/RepaymentsContext";
-import { useState } from "react";
-import { DisbursedLoansProvider } from "../../context/DisbursedLoansContext";
-import DisbursedLoansSection from "./DisbursedLoansSection";
 import DisbursedLoansProgressBar from "./DisbursedLoansProgressBar";
+import DisbursedLoansSection from "./DisbursedLoansSection";
+import Overview from "./Overview";
+import RejectedLoanNotice from "./RejectedLoanNotice";
 
 function Dashboard({ dashboardData }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { userData } = use_UserData();
+  // const { userData } = use_UserData();
   const [showActiveLoanModal, setShowActiveLoanModal] = useState(false);
 
   // REVISED: The condition for a new user
   const isNewUser = dashboardData.total_loans_taken === 0;
 
-  console.log("dashboard data: ", dashboardData);
+  // TEMPORARY PILOT BYPASS:
+  // BVN and phone verification are disabled for the pilot because BVN integration is not ready.
+  // Keep the old logic below as a reference. Restore it when BVN/phone verification becomes required again.
 
   // Handles the "Take a Loan" button click for all user types
   const handleTakeLoanClick = () => {
+    // if (dashboardData?.active_loan) {
+    //   setShowActiveLoanModal(true);
+    // } else if (
+    //   dashboardData?.pending_loan?.status === "PENDING" &&
+    //   userData.phone_verified === true
+    // ) {
+    //   navigate("/take-a-loan/loan-repayment-overview");
+    // } else if (dashboardData.credit_score.current_score === 0) {
+    //   navigate("/take-a-loan/enter-bvn");
+    // } else if (userData.phone_verified === false) {
+    //   navigate("/take-a-loan/verify-phone");
+    // } else {
+    //   navigate("/take-a-loan/form/loan-amount-purpose");
+    // }
+
     if (dashboardData?.active_loan) {
       setShowActiveLoanModal(true);
-    } else if (
-      dashboardData?.pending_loan?.status === "PENDING" &&
-      userData.phone_verified === true
-    ) {
+    } else if (dashboardData?.pending_loan) {
       navigate("/take-a-loan/loan-repayment-overview");
-    } else if (dashboardData.credit_score.current_score === 0) {
-      navigate("/take-a-loan/enter-bvn");
-    } else if (userData.phone_verified === false) {
-      navigate("/take-a-loan/verify-phone");
     } else {
       navigate("/take-a-loan/form/loan-amount-purpose");
     }
@@ -60,6 +67,86 @@ function Dashboard({ dashboardData }) {
       {t("dashboard.title")}
     </p>
   );
+
+  const renderPendingLoanCallout = () => {
+    const pendingLoan = dashboardData?.pending_loan;
+    const pendingLoanStatus = pendingLoan?.status?.toUpperCase();
+    const disbursementStatus = pendingLoan?.disbursement_status?.toUpperCase();
+
+    if (!pendingLoan || dashboardData?.active_loan) return null;
+    if (!["PENDING", "APPROVED"].includes(pendingLoanStatus)) return null;
+
+    const isApproved = pendingLoanStatus === "APPROVED";
+    const isProcessingDisbursement = disbursementStatus === "PROCESSING";
+    const isSuccessfulDisbursement = disbursementStatus === "SUCCESSFUL";
+    const isFailedDisbursement = disbursementStatus === "FAILED";
+
+    return (
+      <div className="w-full self-stretch rounded-[12px] border border-[#439182]/20 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <span
+              className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${
+                isFailedDisbursement
+                  ? "bg-red-50 text-red-600"
+                  : isProcessingDisbursement || isSuccessfulDisbursement || isApproved
+                  ? "bg-[#439182]/10 text-[#2D6157]"
+                  : "bg-[#9C6D10]/10 text-[#9C6D10]"
+              }`}
+            >
+              {isFailedDisbursement
+                ? t("dashboard.pendingLoan.failedBadge")
+                : isSuccessfulDisbursement
+                  ? t("dashboard.pendingLoan.successfulBadge")
+                  : isProcessingDisbursement
+                ? t("dashboard.pendingLoan.processingBadge")
+                : isApproved
+                  ? t("dashboard.pendingLoan.approvedBadge")
+                  : t("dashboard.pendingLoan.pendingBadge")}
+            </span>
+            <p className="font-raleway text-[22px] font-bold text-[#10172E]">
+              {isFailedDisbursement
+                ? t("dashboard.pendingLoan.failedTitle")
+                : isSuccessfulDisbursement
+                  ? t("dashboard.pendingLoan.successfulTitle")
+                  : isProcessingDisbursement
+                ? t("dashboard.pendingLoan.processingTitle")
+                : isApproved
+                  ? t("dashboard.pendingLoan.approvedTitle")
+                  : t("dashboard.pendingLoan.pendingTitle")}
+            </p>
+            <p className="max-w-2xl text-[15px] text-[#656565]">
+              {isFailedDisbursement
+                ? t("dashboard.pendingLoan.failedBody")
+                : isSuccessfulDisbursement
+                  ? t("dashboard.pendingLoan.successfulBody")
+                  : isProcessingDisbursement
+                ? t("dashboard.pendingLoan.processingBody")
+                : isApproved
+                  ? t("dashboard.pendingLoan.approvedBody")
+                  : t("dashboard.pendingLoan.pendingBody")}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate("/take-a-loan/loan-repayment-overview")}
+            className="w-full rounded-[50px] bg-[#439182] px-6 py-3 text-center text-[15px] font-medium text-white hover:opacity-80 md:w-auto md:shrink-0"
+          >
+            {isFailedDisbursement
+              ? t("dashboard.pendingLoan.failedButton")
+              : isSuccessfulDisbursement
+                ? t("dashboard.pendingLoan.successfulButton")
+                : isProcessingDisbursement
+              ? t("dashboard.pendingLoan.processingButton")
+              : isApproved
+                ? t("dashboard.pendingLoan.approvedButton")
+                : t("dashboard.pendingLoan.pendingButton")}
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   const renderOverviewSection = () => {
     if (isNewUser) {
@@ -153,7 +240,6 @@ function Dashboard({ dashboardData }) {
                 className="text-[14px] md:text-[16px] text-[#2D6157] text-center font-semibold shrink-0 opacity-50 pointer-events-none"
                 onClick={(e) => e.preventDefault()}
                 // to="/loans/disbursed-loans"
-
               >
                 {t("newUserRepayments.viewAll")}
               </Link>
@@ -171,7 +257,6 @@ function Dashboard({ dashboardData }) {
                 // to="/loans/disbursed-loans"
               >
                 {t("newUserRepayments.viewAll")}
-            
               </Link>
             </div>
             <div className="flex items-center justify-between gap-2.5 pl-3 shrink-0 rounded-[30px] w-full border border-[rgba(0,0,0,0.08)] bg-[rgba(255,255,255,0.80)] opacity-50 cursor-not-allowed">
@@ -213,100 +298,6 @@ function Dashboard({ dashboardData }) {
     );
   };
 
-  // const renderRepaymentsSection = () => {
-  //   if (isNewUser) {
-  //     return (
-  //       <>
-  //         <div className="hidden md:flex justify-between items-start self-stretch w-full">
-  //           <div className="flex justify-between items-center md:w-[45%] relative">
-  //             <p className="font-raleway font-semibold md:text-[24px]">
-  //               {t("newUserRepayments.title")}
-                
-  //             </p>
-  //             <div className="ml-3.5 relative">
-  //               <div className="hidden lg:flex lg:items-center gap-2.5 pl-3 shrink-0 rounded-[30px] border border-[rgba(0,0,0,0.08)] bg-[rgba(255,255,255,0.80)] opacity-50 cursor-not-allowed">
-  //                 <p className="text-[16px] text-[rgba(34,34,34,0.80)] font-medium">
-  //                   {new Date().toLocaleString("default", {
-  //                     month: "long",
-  //                     year: "numeric",
-  //                   })}
-  //                 </p>
-  //                 <span className="block p-4 rounded-[50%] bg-[#E6E6E6]">
-  //                   <img src={calendarIcon} alt="calendar icon" />
-  //                 </span>
-  //               </div>
-  //             </div>
-  //           </div>
-  //           <div className="md:w-[50%] flex justify-between items-center gap-4">
-  //             <div className="flex items-center justify-between gap-2.5 pl-3 shrink-0 rounded-[30px] w-full md:w-[60%] border border-[rgba(0,0,0,0.08)] bg-[rgba(255,255,255,0.80)] opacity-50 cursor-not-allowed">
-  //               <input
-  //                 type="search"
-  //                 disabled
-  //                 placeholder={t("newUserRepayments.searchPlaceholder")}
-  //                 className="text-[14px] w-[90%] md:text-[16px] text-[rgba(34,34,34,0.50)] rounded-full bg-transparent outline-none border-none"
-  //               />
-  //               <button className="cursor-not-allowed" disabled>
-  //                 <img src={searchIcon} alt="search icon" />
-  //               </button>
-  //             </div>
-  //             <Link
-  //               className="text-[14px] md:text-[16px] text-[#2D6157] text-center font-semibold shrink-0 opacity-50 pointer-events-none"
-  //               onClick={(e) => e.preventDefault()}
-  //             >
-  //               {t("newUserRepayments.viewAll")}
-  //             </Link>
-  //           </div>
-  //         </div>
-  //         <div className="flex flex-col md:hidden w-full">
-  //           <div className="flex justify-between items-center self-stretch mb-4">
-  //             <p className="font-raleway font-semibold text-[24px]">
-  //               {t("newUserRepayments.title")}
-              
-  //             </p>
-  //             <Link
-  //               className="text-[14px] md:text-[16px] text-[#2D6157] text-center font-semibold opacity-50 pointer-events-none"
-  //               onClick={(e) => e.preventDefault()}
-  //             >
-  //               {t("newUserRepayments.viewAll")}
-  //             </Link>
-  //           </div>
-  //           <div className="flex items-center justify-between gap-2.5 pl-3 shrink-0 rounded-[30px] w-full border border-[rgba(0,0,0,0.08)] bg-[rgba(255,255,255,0.80)] opacity-50 cursor-not-allowed">
-  //             <input
-  //               type="search"
-  //               disabled
-  //               placeholder={t("newUserRepayments.searchPlaceholder")}
-  //               className="text-[14px] w-[90%] md:text-[16px] text-[rgba(34,34,34,0.50)] rounded-full bg-transparent outline-none border-none"
-  //             />
-  //             <button className="cursor-not-allowed" disabled>
-  //               <img src={searchIcon} alt="search icon" />
-  //             </button>
-  //           </div>
-  //         </div>
-  //         <div className="w-full text-[18px] flex flex-col justify-center items-center gap-6 py-12 lg:py-20">
-  //           <p className="text-[#222] text-center">
-  //             {t("newUserRepayments.ctaMessage")}
-  //           </p>
-  //           <button
-  //             onClick={handleTakeLoanClick}
-  //             className="flex justify-center items-center gap-2.5 bg-[#439182] rounded-[40px] py-2.5 px-6 cursor-pointer hover:opacity-80"
-  //           >
-  //             <img src={plusIcon} alt="plus icon" />
-  //             <span className="text-white text-[16px] font-medium">
-  //               {t("newUserRepayments.ctaButton")}
-  //             </span>
-  //           </button>
-  //         </div>
-  //       </>
-  //     );
-  //   }
-  //   // Returning user repayments
-  //   return (
-  //     <RepaymentsProvider>
-  //       <RepaymentsSection totalLoansTaken={dashboardData.total_loans_taken} />
-  //     </RepaymentsProvider>
-  //   );
-  // };
-
   // Renders the modal directly in the component
   const renderActiveLoanModal = () => {
     if (showActiveLoanModal) {
@@ -335,6 +326,15 @@ function Dashboard({ dashboardData }) {
   return (
     <div className="text-[18px] text-[#222] flex flex-col items-end md:items-start md:shrink-0 gap-8 py-4 px-2.5 lg:px-[23px]">
       {renderDashboardTitle()}
+      {renderPendingLoanCallout()}
+      {!dashboardData.active_loan && !dashboardData.pending_loan &&
+        dashboardData.rejected_loan?.status === "REJECTED" && (
+          <RejectedLoanNotice
+            key={dashboardData.rejected_loan._id}
+            loan={dashboardData.rejected_loan}
+            onApply={handleTakeLoanClick}
+          />
+        )}
 
       {/* Conditional Rendering for Returning User Loan Info */}
       {!isNewUser && dashboardData.active_loan?.status === "DISBURSED" && (
@@ -378,11 +378,6 @@ function Dashboard({ dashboardData }) {
       {/* Overview Section */}
 
       {renderOverviewSection()}
-
-      {/* Repayments Section */}
-      {/* <div className="rounded-xl flex flex-col self-stretch justify-center w-full items-start gap-6 border-[rgba(255,255,255,0.80)] border-1 bg-[#fff] p-6">
-        {renderRepaymentsSection()}
-      </div> */}
 
       {/* Disbursed Loans Section */}
       <div className="rounded-xl flex flex-col self-stretch justify-center w-full items-start gap-6 border-[rgba(255,255,255,0.80)] border-1 bg-[#fff] p-6">

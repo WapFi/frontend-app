@@ -1,21 +1,41 @@
-import { useState, useEffect } from "react";
-import { toast } from "react-toastify";
-import UserDetailsModal from "../modals/UserDetailsModal";
-import LoanApplicationModal from "../modals/LoanApplicationModal";
+import { useEffect, useState } from "react";
+import { getLoanApplications, getUserDetails } from "../../../api/adminApi";
 import UserAvatar from "../../common/UserAvatar";
-import {
-  getLoanApplications,
-  updateLoanApplicationStatus,
-  getUserDetails,
-} from "../../../api/adminApi";
+import LoanApplicationModal from "../modals/LoanApplicationModal";
+import UserDetailsModal from "../modals/UserDetailsModal";
+import FailedPayments from "./FailedPayments";
 
 function LoanApplications() {
+  const [view, setView] = useState("applications");
+  return (
+    <div className="space-y-6">
+      <div role="group" aria-label="Loan application views" className="flex flex-wrap gap-2 border-b border-gray-200">
+        {[["applications", "Applications"], ["failed", "Failed Payments"]].map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}
+            className={`cursor-pointer border-b-2 px-4 py-3 text-sm font-medium ${view === value ? "border-yellow-500 text-yellow-700" : "border-transparent text-gray-600 hover:text-gray-900"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === "applications" ? <ApplicationsList /> : (
+        <>
+          <h1 className="text-2xl font-bold text-gray-900">Loan Applications</h1>
+          <FailedPayments />
+        </>
+      )}
+    </div>
+  );
+}
+
+function ApplicationsList() {
   const [loanApplications, setLoanApplications] = useState([]);
+  const [selectedLoan, setSelectedLoan] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
   const [showUserModal, setShowUserModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [perPage, setPerPage] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,30 +46,33 @@ function LoanApplications() {
   });
 
   useEffect(() => {
-    fetchLoanApplications();
+    fetchLoanApplications(1, searchTerm, startDate, endDate, statusFilter);
   }, [perPage]);
 
   // Filter when date or search changes
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      fetchLoanApplications(1, searchTerm, startDate, endDate);
+      fetchLoanApplications(1, searchTerm, startDate, endDate, statusFilter);
     }, 500); // Debounce search
 
     return () => clearTimeout(timeoutId);
-  }, [searchTerm, startDate, endDate]);
+  }, [searchTerm, startDate, endDate, statusFilter]);
 
   const fetchLoanApplications = async (
     page = 1,
     search = "",
     startDate = "",
-    endDate = ""
+    endDate = "",
+    status = "",
   ) => {
     try {
       setLoading(true);
+      setError(null);
       const params = { page, limit: perPage };
       if (search) params.search = search;
       if (startDate) params.start_date = startDate;
       if (endDate) params.end_date = endDate;
+      if (status) params.status = status;
 
       const response = await getLoanApplications(params);
 
@@ -65,9 +88,8 @@ function LoanApplications() {
           email: app.user?.identifier || "No email",
           phone: app.user?.phone || "No phone",
           amount: `₦ ${app.loan_amount?.toLocaleString() || "0"}`,
-          repaymentSchedule: app.repayment_schedule
-            ? `${app.repayment_schedule} days`
-            : "N/A",
+          loanTerm: `${app.loan_term_months || 0} Months`,
+          loanAmountValue: Number(app.loan_amount || 0),
           reason: app.loan_purpose || "Not specified",
           date: app.application_date
             ? new Date(app.application_date).toLocaleDateString("en-US", {
@@ -76,13 +98,8 @@ function LoanApplications() {
                 day: "numeric",
               })
             : "Unknown",
-          action:
-            app.status === "PENDING"
-              ? "PENDING"
-              : app.status === "APPROVED"
-              ? "APPROVED"
-              : "REJECTED",
           status: app.status,
+          disbursementStatus: app.disbursement_status,
           avatar: app.user?.avatar || null,
           tier: app.user?.credit_score?.tier || "N/A",
           creditScore: app.user?.credit_score?.current_score || "N/A",
@@ -94,6 +111,8 @@ function LoanApplications() {
           totalPages: total_pages,
           totalApplications: total_applications,
         });
+      } else {
+        setError(response.message || "Failed to load loan applications");
       }
     } catch (err) {
       console.error("Error fetching loan applications:", err);
@@ -124,41 +143,14 @@ function LoanApplications() {
     setSelectedUser(null);
   };
 
-  const handleApprove = async (loanId) => {
-    try {
-      const response = await updateLoanApplicationStatus(loanId, "APPROVED");
-      if (response.status) {
-        toast.success("Loan application approved successfully");
-        fetchLoanApplications();
-      } else {
-        toast.error("Failed to approve loan application");
-      }
-    } catch (err) {
-      console.error("Error approving loan:", err);
-      toast.error("Failed to approve loan application");
-    }
-  };
-
-  const handleDecline = async (loanId) => {
-    try {
-      let response = await updateLoanApplicationStatus(loanId, "REJECTED");
-      console.log("response: ", response);
-      if (response.status) {
-        toast.success("Loan application declined successfully");
-        fetchLoanApplications();
-      } else {
-        toast.error("Failed to decline loan application");
-      }
-    } catch (err) {
-      console.error("Error declining loan:", err);
-      toast.error("Failed to decline loan application");
-    }
+  const handleCloseLoanModal = () => {
+    setSelectedLoan(null);
   };
 
   // Search is now handled automatically via useEffect
 
   const handlePageChange = (page) => {
-    fetchLoanApplications(page, searchTerm, startDate, endDate);
+    fetchLoanApplications(page, searchTerm, startDate, endDate, statusFilter);
   };
 
   const handlePerPageChange = (newPerPage) => {
@@ -180,35 +172,51 @@ function LoanApplications() {
     }
   };
 
-  const getActionButton = (loan) => {
-    if (loan.status === "PENDING") {
-      return (
-        <div className="flex space-x-2">
-          <button
-            onClick={() => handleApprove(loan.id)}
-            className="text-green-600 hover:text-green-900 text-sm cursor-pointer"
-          >
-            Accept
-          </button>
-        </div>
-      );
-    } else if (loan.status === "APPROVED" || loan.status === "DISBURSED") {
-      return (
-        <button
-          onClick={() => handleDecline(loan.id)}
-          className="text-red-600 hover:text-red-900 text-sm cursor-pointer"
-        >
-          Decline
-        </button>
-      );
-    } else if (loan.status === "REJECTED") {
-      return (
-        <span className="text-red-600 hover:text-red-900 text-sm cursor-pointer">
-          Rejected
-        </span>
-      );
+  const getStatusBadge = (status) => (
+    <span
+      className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${getStatusColor(
+        status?.toLowerCase(),
+      )}`}
+    >
+      {status || "Unknown"}
+    </span>
+  );
+
+  const getDisbursementStatusColor = (status) => {
+    switch (status) {
+      case "successful":
+        return "bg-green-100 text-green-800";
+      case "failed":
+        return "bg-red-100 text-red-800";
+      case "processing":
+        return "bg-yellow-100 text-yellow-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
   };
+
+  const getDisbursementStatusBadge = (status) => {
+    if (!status) return <span className="text-sm text-gray-500">--</span>;
+
+    return (
+      <span
+        className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${getDisbursementStatusColor(
+          status.toLowerCase(),
+        )}`}
+      >
+        {status}
+      </span>
+    );
+  };
+
+  const loanStatusOptions = [
+    { value: "", label: "All statuses" },
+    { value: "PENDING", label: "Pending" },
+    { value: "APPROVED", label: "Approved" },
+    { value: "REJECTED", label: "Rejected" },
+    { value: "DISBURSED", label: "Disbursed" },
+    { value: "CANCELLED", label: "Cancelled" },
+  ];
 
   if (loading) {
     return (
@@ -241,7 +249,7 @@ function LoanApplications() {
         <div className="text-center py-8">
           <p className="text-red-600">{error}</p>
           <button
-            onClick={() => fetchLoanApplications()}
+            onClick={() => fetchLoanApplications(pagination.currentPage, searchTerm, startDate, endDate, statusFilter)}
             className="mt-2 text-blue-600 hover:text-blue-800"
           >
             Retry
@@ -260,10 +268,10 @@ function LoanApplications() {
 
       {/* Search and Filter Section */}
       <div className="bg-white rounded-lg shadow">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <div className="flex justify-between items-center gap-4">
+        <div className="px-4 py-4 border-b border-gray-200 sm:px-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center sm:gap-4">
             {/* Date */}
-            <div className="w-1/4">
+            <div className="w-full sm:w-1/4">
               <input
                 type="date"
                 value={startDate}
@@ -272,8 +280,24 @@ function LoanApplications() {
               />
             </div>
 
+            {/* Status Filter */}
+            <div className="w-full sm:w-1/4">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500 cursor-pointer"
+                aria-label="Filter loan applications by status"
+              >
+                {loanStatusOptions.map((option) => (
+                  <option key={option.value || "all"} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Search Input */}
-            <div className="w-3/5">
+            <div className="w-full sm:w-2/5">
               <div className="relative">
                 <input
                   type="text"
@@ -305,35 +329,44 @@ function LoanApplications() {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
                   Amount
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Repayment Schedule
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Loan Term
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Reason
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
+                  Status
+                </th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
+                  Disbursement
+                </th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
                   Action
                 </th>
               </tr>
             </thead>
 
             <tbody className="bg-white divide-y divide-gray-200">
+              {loanApplications.length === 0 && (
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-sm text-gray-500">No loan applications found.</td></tr>
+              )}
               {loanApplications.map((loan) => (
                 <tr
                   key={loan.id}
-                //   onClick={() => handleLoanClick(loan)}
+                  //   onClick={() => handleLoanClick(loan)}
                   className="hover:bg-gray-50 cursor-pointer"
                 >
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 py-4 sm:px-6">
                     <div className="flex items-center">
                       <UserAvatar user={loan} />
                       <div className="ml-3">
@@ -348,20 +381,32 @@ function LoanApplications() {
                     </div>
                   </td>
 
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 sm:px-6">
                     {loan.amount}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {loan.repaymentSchedule}
+                  <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {loan.loanTerm}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {loan.reason}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {loan.date}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {getActionButton(loan)}
+                  <td className="px-3 py-4 whitespace-nowrap sm:px-6">
+                    {getStatusBadge(loan.status)}
+                  </td>
+                  <td className="px-3 py-4 whitespace-nowrap sm:px-6">
+                    {getDisbursementStatusBadge(loan.disbursementStatus)}
+                  </td>
+                  <td className="px-3 py-4 whitespace-nowrap text-sm sm:px-6">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLoan(loan)}
+                      className="font-medium text-yellow-700 hover:text-yellow-800 cursor-pointer"
+                    >
+                      Review
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -372,11 +417,36 @@ function LoanApplications() {
         {/* Pagination */}
         <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
           {/* Mobile pagination */}
-          <div className="flex-1 flex justify-between sm:hidden">
-            <button className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+          <div className="flex-1 flex items-center justify-between gap-3 sm:hidden">
+            <button
+              type="button"
+              disabled={pagination.currentPage === 1}
+              onClick={() => handlePageChange(pagination.currentPage - 1)}
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Previous
             </button>
-            <button className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+
+            <div className="flex items-center">
+              <label className="sr-only">Per page</label>
+              <select
+                value={perPage}
+                onChange={(e) => handlePerPageChange(parseInt(e.target.value))}
+                className="border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
+              >
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              disabled={pagination.currentPage >= pagination.totalPages}
+              onClick={() => handlePageChange(pagination.currentPage + 1)}
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Next
             </button>
           </div>
@@ -386,7 +456,7 @@ function LoanApplications() {
             {/* Previous button - left */}
             <div>
               <button
-                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={pagination.currentPage === 1}
                 onClick={() => handlePageChange(pagination.currentPage - 1)}
               >
@@ -412,8 +482,8 @@ function LoanApplications() {
             {/* Next button - right */}
             <div>
               <button
-                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                disabled={pagination.currentPage === pagination.totalPages}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={pagination.currentPage >= pagination.totalPages}
                 onClick={() => handlePageChange(pagination.currentPage + 1)}
               >
                 Next
@@ -429,6 +499,23 @@ function LoanApplications() {
           user={selectedUser}
           onClose={handleCloseUserModal}
           onUserUpdate={() => fetchLoanApplications()}
+        />
+      )}
+
+      {selectedLoan && (
+        <LoanApplicationModal
+          key={selectedLoan.id}
+          loan={selectedLoan}
+          onClose={handleCloseLoanModal}
+          onUpdated={() =>
+            fetchLoanApplications(
+              pagination.currentPage,
+              searchTerm,
+              startDate,
+              endDate,
+              statusFilter,
+            )
+          }
         />
       )}
     </div>

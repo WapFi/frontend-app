@@ -1,13 +1,13 @@
-import WapfiLogo from "../WapfiLogo";
-import BackgroundImage from "../BackgroundImage";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import axios from "../../api/axios";
+import { useNavigate } from "react-router-dom";
+import * as yup from "yup";
+import { requestPasswordReset } from "../../api/authApi";
+import BackgroundImage from "../BackgroundImage";
 import LoadingSpinner from "../LoadingSpinner";
+import WapfiLogo from "../WapfiLogo";
 
 function ForgotPassword() {
   const [fadeIn, setFadeIn] = useState(false);
@@ -27,7 +27,7 @@ function ForgotPassword() {
         value
           ?.replace(/[\u{1F600}-\u{1F6FF}]/gu, "")
           .trim()
-          .toLowerCase()
+          .toLowerCase(),
       )
       .required(t("forgot_password.errors.email_or_phone_required"))
       .test(
@@ -35,9 +35,10 @@ function ForgotPassword() {
         t("forgot_password.errors.invalid_email_or_phone"),
         (value) => {
           return (
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^\d{11}$/.test(value)
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
+            /^0(?:70|80|81|90|91)\d{8}$/.test(value)
           );
-        }
+        },
       ),
   });
 
@@ -51,26 +52,14 @@ function ForgotPassword() {
     formState: { errors },
   } = useForm({ mode: "onChange", resolver: yupResolver(schema) });
 
-  // const onSubmit = (data) => {
-  //   console.log(data);
-
-  //   if (data.emailPhone !== "test@gmail.com") {
-  //     setShowFormError(true);
-  //   } else {
-  //     setShowFormError(false);
-  //     navigate("/change-password");
-  //   }
-  // };
-
   const onSubmit = async (phoneEmailData) => {
     setLoading(true);
     try {
-      const response = await axios.post("/auth/request_reset", {
+      const response = await requestPasswordReset({
         identifier: phoneEmailData.emailPhone,
       });
 
       if (response.status === 200) {
-        console.log("Forgot password success:", response.data);
         setShowSuccessMessage(response.data?.message);
 
         localStorage.setItem("userIdentifier", phoneEmailData.emailPhone);
@@ -97,14 +86,14 @@ function ForgotPassword() {
 
   return (
     <div
-      className={`w-full max-w-screen flex flex-col lg:flex-row justify-between lg:flex lg:justify-center lg:my-10 2xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
+      className={`w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:px-6 lg:my-10 xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
         fadeIn ? "opacity-100" : "opacity-0"
       }`}
     >
       {/* <WapfiLogo /> */}
-      <div className="px-3">
+      <div className="px-3 lg:px-0 lg:w-[48%] lg:min-w-0 lg:max-w-[600px]">
         <WapfiLogo />
-        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:gap-[40px] lg:self-center lg:mx-12 xl:mx-14 2xl:ml-32">
+        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:w-full lg:px-4 lg:mx-auto lg:gap-[40px]">
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="w-full flex flex-col gap-1 self-stretch md:text-[18px]"

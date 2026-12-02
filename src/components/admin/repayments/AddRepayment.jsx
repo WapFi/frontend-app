@@ -1,485 +1,133 @@
-// import { useState } from "react";
-// import { addRepayment } from "../../../api/adminApi";
-// import LoanRepaymentSuccessModal from "../modals/LoanRepaymentSuccessModal";
-
-// function AddRepayment() {
-//     const [formData, setFormData] = useState({
-//         borrowerIdentifier: "",
-//         loanId: "",
-//         repaymentMethod: "",
-//         quantity: "",
-//         repaymentDate: ""
-//     });
-//     const [loading, setLoading] = useState(false);
-//     const [error, setError] = useState("");
-//     const [showSuccessModal, setShowSuccessModal] = useState(false);
-//     const [repaymentEquivalent, setRepaymentEquivalent] = useState(0);
-
-//     const handleInputChange = (field, value) => {
-//         setFormData(prev => ({
-//         ...prev,
-//         [field]: value
-//         }));
-//     };
-
-//     const handleSubmit = async (e) => {
-//         e.preventDefault();
-//         setLoading(true);
-//         setError("");
-
-//         try {
-//             // Validate required fields
-//             if (!formData.loanId) {
-//                 throw new Error("Loan ID is required");
-//             }
-
-//             if (!formData.repaymentMethod) {
-//                 throw new Error("Repayment method is required");
-//             }
-
-//             if (!formData.quantity) {
-//                 throw new Error("Quantity is required");
-//             }
-
-//             // Prepare repayment data based on the original form structure
-//             const repaymentData = {
-//                 loan_id: formData.loanId,
-//                 repayment_method: formData.repaymentMethod.toUpperCase(),
-//                 plastic_weight_kg: formData.repaymentMethod !== "CASH" ? parseFloat(formData.quantity) : 0,
-//                 cash_amount: formData.repaymentMethod === "CASH" ? parseFloat(formData.quantity) * 200 : 0, // Assuming ₦200 per unit
-//                 repayment_date: formData.repaymentDate ? new Date(formData.repaymentDate) : new Date()
-//             };
-
-//             const response = await addRepayment(repaymentData);
-//             setRepaymentEquivalent(response.data.plastic_value_naira);
-
-//             if (response.status) {
-//                 setShowSuccessModal(true);
-//             } else {
-//                 throw new Error(response.message || "Failed to add repayment");
-//             }
-//         } catch (err) {
-//             console.error("Error adding repayment:", err);
-//             setError(err.response?.data?.message || "Failed to add repayment");
-//         } finally {
-//             setLoading(false);
-//         }
-//     };
-
-//     const handleCloseSuccessModal = () => {
-//         setShowSuccessModal(false);
-//         // Reset form
-//         setError("");
-
-//         setFormData({
-//             borrowerIdentifier: "",
-//             loanId: "",
-//             repaymentMethod: "",
-//             quantity: "",
-//             repaymentDate: ""
-//         });
-//     };
-
-//     return (
-//         <div className="space-y-6">
-
-//         {/* Form */}
-//         <div className="bg-white rounded-lg shadow max-w-6xl mx-auto">
-//             {/* Page header */}
-//         <div>
-//             <h1 className="text-2xl font-bold text-gray-900 text-center pt-6">Add Repayment</h1>
-//         </div>
-
-//             <form onSubmit={handleSubmit} className="p-6 space-y-6">
-//             {/* Error Message */}
-//             {error && (
-//                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-//                 {error}
-//                 </div>
-//             )}
-
-//                 {/* Borrower Name */}
-//             <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Borrower Name
-//                 </label>
-//                 <input
-//                 type="text"
-//                 placeholder="Enter borrower name"
-//                 value={formData.borrowerIdentifier}
-//                 onChange={(e) => handleInputChange("borrowerIdentifier", e.target.value)}
-//                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-//                 required
-//                 />
-//             </div>
-
-//             {/* Loan ID */}
-//             <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Loan ID
-//                 </label>
-//                 <input
-//                 type="text"
-//                 placeholder="Enter loan ID"
-//                 value={formData.loanId}
-//                 onChange={(e) => handleInputChange("loanId", e.target.value)}
-//                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-//                 required
-//                 />
-//             </div>
-
-//             {/* Repayment Method */}
-//             <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Repayment Method
-//                 </label>
-//                 <select
-//                 name="repaymentMethod"
-//                 value={formData.repaymentMethod}
-//                 onChange={(e) => handleInputChange("repaymentMethod", e.target.value)}
-//                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-//                 required
-//                 >
-//                 <option value="">Select repayment method</option>
-//                 <option value="CASH">Cash</option>
-//                 <option value="RECYCLABLES">Recyclables</option>
-//                 <option value="BOTH">Both</option>
-//                 {/* <option value="Plastic">Plastic</option>
-//                 <option value="Aluminum">Aluminum</option>
-//                 <option value="Paper">Paper</option>
-//                 <option value="Carton">Carton</option>
-//                 <option value="Pure Water Sachet">Pure Water Sachet</option> */}
-//                 </select>
-//             </div>
-
-//             {/* Quantity */}
-//             <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Quantity (kg)
-//                 </label>
-//                 <input
-//                 type="text"
-//                 placeholder="Enter quantity"
-//                 value={formData.quantity}
-//                 onChange={(e) => handleInputChange("quantity", e.target.value)}
-//                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-//                 required
-//                 />
-//             </div>
-
-//             {/* Repayment Date */}
-//             <div>
-//                 <label className="block text-sm font-medium text-gray-700 mb-2">
-//                 Repayment Date
-//                 </label>
-//                 <input
-//                 type="date"
-//                 value={formData.repaymentDate}
-//                 onChange={(e) => handleInputChange("repaymentDate", e.target.value)}
-//                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-//                 required
-//                 />
-//             </div>
-
-//             {/* Submit Button */}
-//             <button
-//                 type="submit"
-//                 disabled={loading}
-//                 style={{background: "#B88E00"}}
-//                 className="w-full text-white py-3 px-4 rounded-full font-medium hover:bg-yellow-600 transition-colors disabled:opacity-50 cursor-pointer"
-//             >
-//                 {loading ? "Processing..." : "Submit Payment"}
-//             </button>
-//             </form>
-//         </div>
-
-//         {/* Success Modal */}
-//         {showSuccessModal && (
-//             <LoanRepaymentSuccessModal
-//             onClose={handleCloseSuccessModal}
-//             repaymentData={{
-//                 quantity: formData.quantity,
-//                 type: formData.repaymentMethod,
-//                 amount: repaymentEquivalent, // This would typically be calculated based on quantity and type
-//                 borrowerIdentifier: formData.borrowerIdentifier
-//             }}
-//             />
-//         )}
-//         </div>
-//     );
-// }
-
-// export default AddRepayment;
-
-import { useState } from "react";
-import { addRepayment } from "../../../api/adminApi";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useRef, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { addRepayment } from "../../../api/repaymentsApi";
 import LoanRepaymentSuccessModal from "../modals/LoanRepaymentSuccessModal";
+import { buildRepaymentPayload, emptyDelivery, emptyRepayment, includesCash, includesDeliveries, materialTypes, repaymentSchema } from "./repaymentForm";
 
-function AddRepayment() {
-  const [formData, setFormData] = useState({
-    borrowerIdentifier: "",
-    // loanId: "",
-    repaymentMethod: "",
-    // repaymentDate: ""
-  });
-  // NEW: Separate states for cash amount and recyclable quantity
-  const [cashAmount, setCashAmount] = useState("");
-  const [recyclableQuantity, setRecyclableQuantity] = useState("");
+const inputClass = "w-full min-w-0 px-3 py-2.5 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500";
+const labelClass = "block text-sm font-medium text-gray-700 mb-2";
+function FieldError({ error }) {
+  return error?.message ? <p role="alert" className="text-red-600 text-sm mt-1">{error.message}</p> : null;
+}
 
+export default function AddRepayment() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [repaymentEquivalent, setRepaymentEquivalent] = useState(0);
-  const [successMessage, setSuccessMessage] = useState("");
-
-  const handleInputChange = (field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+  const [success, setSuccess] = useState(null);
+  const inFlight = useRef(false);
+  const { register, control, handleSubmit, reset, watch, setValue, clearErrors, formState: { errors } } = useForm({
+    mode: "onChange", resolver: yupResolver(repaymentSchema), defaultValues: emptyRepayment(),
+  });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: "deliveries" });
+  const method = watch("repaymentMethod");
+  const changeMethod = (event) => {
+    const next = event.target.value;
+    if (!includesCash(next)) setValue("cashAmount", "", { shouldDirty: true });
+    if (!includesDeliveries(next)) replace([]);
+    else if (!fields.length) replace([emptyDelivery()]);
+    clearErrors();
+    setValue("repaymentMethod", next, { shouldDirty: true, shouldValidate: true });
   };
-
-  const handleMethodChange = (value) => {
-    setFormData((prev) => ({ ...prev, repaymentMethod: value }));
-    // Reset cash and quantity inputs when method changes
-    setCashAmount("");
-    setRecyclableQuantity("");
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const submit = async (data) => {
+    if (inFlight.current || success) return;
+    inFlight.current = true;
     setLoading(true);
     setError("");
-
     try {
-      // Validate based on the chosen method
-      // if (!formData.loanId) {
-      //     throw new Error("Loan ID is required");
-      // }
-      if (!formData.repaymentMethod) {
-        throw new Error("Repayment method is required");
-      }
-
-      if (formData.repaymentMethod === "CASH" && !cashAmount) {
-        throw new Error("Cash amount is required");
-      }
-      if (formData.repaymentMethod === "RECYCLABLES" && !recyclableQuantity) {
-        throw new Error("Recyclable quantity is required");
-      }
-      if (
-        formData.repaymentMethod === "BOTH" &&
-        (!cashAmount || !recyclableQuantity)
-      ) {
-        throw new Error(
-          "Both cash amount and recyclable quantity are required"
-        );
-      }
-
-      // Prepare repayment data based on selected method
-      const repaymentData = {
-        // loan_id: formData.loanId,
-        identifier: formData.borrowerIdentifier,
-        repayment_method: formData.repaymentMethod.toUpperCase(),
-        // repayment_date: formData.repaymentDate ? new Date(formData.repaymentDate) : new Date(),
-        plastic_weight_kg: 0,
-        cash_amount: 0,
-      };
-
-      if (formData.repaymentMethod === "RECYCLABLES") {
-        repaymentData.plastic_weight_kg = parseFloat(recyclableQuantity);
-      } else if (formData.repaymentMethod === "CASH") {
-        repaymentData.cash_amount = parseFloat(cashAmount);
-      } else if (formData.repaymentMethod === "BOTH") {
-        repaymentData.plastic_weight_kg = parseFloat(recyclableQuantity);
-        repaymentData.cash_amount = parseFloat(cashAmount);
-      }
-
-      const response = await addRepayment(repaymentData);
-
-      console.log("repayment response: ", response);
-      console.log("repayment msg: ", response.message);
-
-      // Get the calculated equivalent from the API response
-      const plasticValue = response.data?.plastic_value_naira || 0;
-      const cashPaid = response.data?.cash_amount || 0;
-      const totalRepayment = plasticValue + cashPaid;
-
-      if (response.status) {
-        setRepaymentEquivalent(totalRepayment);
-        setSuccessMessage(response.message);
-        setShowSuccessModal(true);
-      } else {
-        throw new Error(response.message || "Failed to add repayment");
-      }
-    } catch (err) {
-      console.error("Error adding repayment:", err);
-      setError(err.response?.data?.message || "Failed to add repayment");
+      const response = await addRepayment(buildRepaymentPayload(data));
+      if (response.status !== true) throw new Error(response.message || "Failed to add repayment");
+      setSuccess({ message: response.message || "Repayment recorded successfully.", identifier: data.borrowerIdentifier });
+      reset(emptyRepayment());
+    } catch (failure) {
+      const body = failure.response?.data;
+      setError(body?.errors?.map((item) => item.message).filter(Boolean).join(" ") || body?.message || failure.message || "Failed to add repayment");
     } finally {
       setLoading(false);
+      inFlight.current = false;
     }
   };
 
-  const handleCloseSuccessModal = () => {
-    setShowSuccessModal(false);
-    setSuccessMessage("");
-    // Reset form
-    setError("");
-    setFormData({
-      borrowerIdentifier: "",
-      // loanId: "",
-      repaymentMethod: "",
-      // repaymentDate: ""
-    });
-    setCashAmount("");
-    setRecyclableQuantity("");
-  };
-
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-lg shadow max-w-6xl mx-auto">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 text-center pt-6">
-            Add Repayment
-          </h1>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-              {error}
-            </div>
-          )}
-
-          {/* Borrower Name */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Borrower Email or Phone Number
-            </label>
-            <input
-              type="text"
-              placeholder="Enter borrower email or phone number"
-              value={formData.borrowerIdentifier}
-              onChange={(e) =>
-                handleInputChange("borrowerIdentifier", e.target.value)
-              }
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-              required
-            />
-          </div>
-
-          {/* Loan ID */}
-          {/* <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Loan ID
-                        </label>
-                        <input
-                            type="text"
-                            placeholder="Enter loan ID"
-                            value={formData.loanId}
-                            onChange={(e) => handleInputChange("loanId", e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-                            required
-                        />
-                    </div> */}
-
-          {/* Repayment Method */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Repayment Method
-            </label>
-            <select
-              name="repaymentMethod"
-              value={formData.repaymentMethod}
-              onChange={(e) => handleMethodChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-              required
-            >
-              <option value="">Select repayment method</option>
-              <option value="CASH">Cash</option>
-              <option value="RECYCLABLES">Recyclables</option>
-              <option value="BOTH">Both</option>
-            </select>
-          </div>
-
-          {/* Conditional Inputs */}
-          {(formData.repaymentMethod === "RECYCLABLES" ||
-            formData.repaymentMethod === "BOTH") && (
+    <div className="w-full">
+      <div className="bg-white rounded-lg shadow max-w-3xl mx-auto overflow-hidden">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 text-center px-4 pt-6">Add Repayment</h1>
+        <form onSubmit={handleSubmit(submit)} noValidate className="px-4 py-6 sm:p-6">
+          {error && <div role="alert" className="mb-5 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded break-words">{error}</div>}
+          <fieldset disabled={loading || Boolean(success)} className="min-w-0 space-y-5 sm:space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Recyclables Quantity (kg)
-              </label>
-              <input
-                type="number"
-                placeholder="Enter quantity in kg"
-                value={recyclableQuantity}
-                onChange={(e) => setRecyclableQuantity(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-                required
-                min="0"
-              />
+              <label htmlFor="repayment-identifier" className={labelClass}>Borrower Email or Phone Number</label>
+              <input id="repayment-identifier" type="text" autoComplete="off" {...register("borrowerIdentifier")} className={inputClass} />
+              <FieldError error={errors.borrowerIdentifier} />
             </div>
-          )}
-
-          {(formData.repaymentMethod === "CASH" ||
-            formData.repaymentMethod === "BOTH") && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Cash Amount (₦)
-              </label>
-              <input
-                type="number"
-                placeholder="Enter cash amount"
-                value={cashAmount}
-                onChange={(e) => setCashAmount(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-                required
-                min="0"
-              />
+              <label htmlFor="repayment-method" className={labelClass}>Repayment Method</label>
+              <select id="repayment-method" {...register("repaymentMethod")} onChange={changeMethod} className={`${inputClass} cursor-pointer`}>
+                <option value="">Select repayment method</option>
+                <option value="CASH">Cash</option><option value="RECYCLABLES">Recyclables</option><option value="BOTH">Both</option>
+              </select><FieldError error={errors.repaymentMethod} />
             </div>
-          )}
-
-          {/* Repayment Date */}
-          {/* <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Repayment Date
-                        </label>
-                        <input
-                            type="date"
-                            value={formData.repaymentDate}
-                            onChange={(e) => handleInputChange("repaymentDate", e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
-                            required
-                        />
-                    </div> */}
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            style={{ background: "#B88E00" }}
-            className="w-full text-white py-3 px-4 rounded-full font-medium hover:bg-yellow-600 transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? "Processing..." : "Submit Payment"}
-          </button>
+            {includesCash(method) && <div>
+              <label htmlFor="repayment-cash" className={labelClass}>Cash Amount (NGN)</label>
+              <input id="repayment-cash" type="number" step="any" {...register("cashAmount")} className={inputClass} />
+              <FieldError error={errors.cashAmount} />
+            </div>}
+            {includesDeliveries(method) && <section className="space-y-5" aria-labelledby="deliveries-heading">
+              <h2 id="deliveries-heading" className="font-semibold text-gray-900">Material Deliveries</h2>
+              <FieldError error={errors.deliveries?.root || errors.deliveries} />
+              {fields.map((field, index) => {
+                const deliveryErrors = errors.deliveries?.[index];
+                const id = `delivery-${field.id}`;
+                return <fieldset key={field.id} className="min-w-0 border-t border-gray-200 pt-4">
+                  <legend className="text-sm font-semibold text-gray-700">Delivery {index + 1}</legend>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor={`${id}-type`} className={labelClass}>Material Type</label>
+                      <select id={`${id}-type`} {...register(`deliveries.${index}.recyclable_type`)} className={`${inputClass} cursor-pointer`}>
+                        <option value="">Select material</option>{materialTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+                      </select><FieldError error={deliveryErrors?.recyclable_type} />
+                    </div>
+                    <div>
+                      <label htmlFor={`${id}-weight`} className={labelClass}>Weight (kg)</label>
+                      <input id={`${id}-weight`} type="number" step="any" {...register(`deliveries.${index}.weight_kg`)} className={inputClass} />
+                      <FieldError error={deliveryErrors?.weight_kg} />
+                    </div>
+                    <div>
+                      <label htmlFor={`${id}-rate`} className={labelClass}>Rate per kg (NGN, optional)</label>
+                      <input id={`${id}-rate`} type="number" step="any" placeholder="Fund/platform rate" {...register(`deliveries.${index}.rate_per_kg`)} className={inputClass} />
+                      <FieldError error={deliveryErrors?.rate_per_kg} />
+                    </div>
+                    <div>
+                      <label htmlFor={`${id}-point`} className={labelClass}>Collection Point (optional)</label>
+                      <input id={`${id}-point`} {...register(`deliveries.${index}.collection_point`)} className={inputClass} />
+                      <FieldError error={deliveryErrors?.collection_point} />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor={`${id}-date`} className={labelClass}>Delivery Date and Time (local, optional)</label>
+                      <input id={`${id}-date`} type="datetime-local" {...register(`deliveries.${index}.delivered_at`)} className={inputClass} />
+                      <FieldError error={deliveryErrors?.delivered_at} />
+                    </div>
+                  </div>
+                  <button type="button" disabled={fields.length === 1} onClick={() => remove(index)} className="mt-3 cursor-pointer text-sm text-red-700 hover:underline disabled:opacity-50 disabled:cursor-not-allowed">Remove delivery {index + 1}</button>
+                </fieldset>;
+              })}
+              <button type="button" onClick={() => append(emptyDelivery())} className="cursor-pointer rounded-md border border-yellow-600 px-4 py-2 text-sm font-medium text-yellow-800 hover:bg-yellow-50">Add Delivery</button>
+            </section>}
+            <div>
+              <label htmlFor="repayment-location" className={labelClass}>Drop-off Location (optional)</label>
+              <input id="repayment-location" {...register("drop_off_location")} className={inputClass} />
+              <FieldError error={errors.drop_off_location} />
+            </div>
+            <div>
+              <label htmlFor="repayment-notes" className={labelClass}>Notes (optional)</label>
+              <textarea id="repayment-notes" rows={3} {...register("notes")} className={inputClass} />
+              <FieldError error={errors.notes} />
+            </div>
+            <button type="submit" disabled={loading || Boolean(success)} style={{ background: "#B88E00" }} className="w-full text-white py-3 px-4 rounded-full font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">{loading ? "Processing..." : "Submit Repayment"}</button>
+          </fieldset>
         </form>
       </div>
-
-      {/* Success Modal */}
-      {showSuccessModal && (
-        <LoanRepaymentSuccessModal
-          onClose={handleCloseSuccessModal}
-          repaymentData={{
-            cashAmount, // Pass cash amount
-            recyclableQuantity, // Pass quantity
-            repaymentMethod: formData.repaymentMethod, // Pass method
-            totalAmount: repaymentEquivalent, // Total amount from API
-            borrowerIdentifier: formData.borrowerIdentifier,
-          }}
-         responseMessage={successMessage}
-        />
-      )}
+      {success && <LoanRepaymentSuccessModal onClose={() => { setSuccess(null); setError(""); }} responseMessage={success.message} borrowerIdentifier={success.identifier} />}
     </div>
   );
 }
-
-export default AddRepayment;

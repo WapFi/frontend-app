@@ -1,6 +1,6 @@
 import NairaIcon from "../../assets/naira icon.svg";
 import { useTranslation } from "react-i18next";
-import { fetchRepayments } from "../../api/apiData";
+import { fetchRepayments } from "../../api/repaymentsApi";
 import { useState, useEffect } from "react";
 
 function Overview({ totalLoanTaken, amountRepaid, activeLoan, lastLoan }) {
@@ -14,8 +14,7 @@ function Overview({ totalLoanTaken, amountRepaid, activeLoan, lastLoan }) {
         setFulfilledRepayments(response.data.repayments.length);
         setTotalRepayments(response.data.total_repayments);
         
-      } catch (error) {
-        console.log("Error: ", error);
+      } catch {
       }
     }
 

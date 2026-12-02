@@ -9,11 +9,14 @@
     "sign_in": "Sign In",
     "invalid_credentials": "Incorrect email or phone number. Please try again.",
     "success": "Login successful!",
+    "success_title": "Welcome back",
+    "success_button": "Continue",
     "dont_have_account": "Don't have an account?",
     "sign_up": "Sign Up",
     "agree_terms": "By signing in, you agree to our",
     "terms_conditions": "Terms & Conditions",
     "privacy_policy": "Privacy Policy",
+    "session_expired": "Your session has expired. Please sign in again.",
 
     "placeholders": {
       "email_phone": "Enter your email address or phone number",
@@ -22,7 +25,7 @@
 
     "errors": {
       "email_or_phone_required": "Please enter your email or phone number",
-      "invalid_email_or_phone": "Invalid email or phone number",
+      "invalid_email_or_phone": "Please enter a valid email or Nigerian phone number, e.g. 08012345678.",
       "password_required": "Please enter your password",
       "password_min": "Password must be at least 8 characters"
     }
@@ -42,12 +45,14 @@
     "terms_conditions": "Terms & Conditions",
     "privacy_policy": "Privacy Policy",
     "success": "Account created successfully!",
+    "success_title": "Account created",
+    "success_button": "Continue to sign in",
     "error": "This email or phone number is already registered. Try logging in or use another.",
     "errors": {
       "full_name_required": "Please enter your full name",
       "full_name_invalid": "Invalid full name",
       "email_or_phone_required": "Please enter your email or phone number",
-      "invalid_email_or_phone": "Invalid email or phone number",
+      "invalid_email_or_phone": "Please enter a valid email or Nigerian phone number, e.g. 08012345678.",
       "password_required": "Please enter your password",
       "password_min": "Password must be at least 8 characters",
       "passwords_do_not_match": "Passwords do not match. Please try again."
@@ -61,7 +66,7 @@
   },
   "change_password": {
     "title": "Change Password",
-    "subtext": "Enter your current password and set a new one to keep your account secure",
+    "subtext": "Set a new password to regain access to your account.",
     "success": "Password changed successfully!",
     "general_error": "Please complete all fields correctly to update your password.",
     "new": "New Password",
@@ -78,14 +83,14 @@
   },
   "forgot_password": {
     "title": "Forgot Password",
-    "subtext": "We'll send you a 4-digit code to your email or phone number to verify your identity and help you reset your password.",
+    "subtext": "We'll send you a 6-digit code to your email or phone number to verify your identity and help you reset your password.",
     "error": "We couldn't send the code. Please make sure your email or phone number is correct.",
     "success": "Verification code sent successfully!",
     "email_or_phone": "Email or Phone Number",
     "continue": "Continue",
     "errors": {
       "email_or_phone_required": "Please enter your email or phone number",
-      "invalid_email_or_phone": "Invalid email or phone number"
+      "invalid_email_or_phone": "Please enter a valid email or Nigerian phone number, e.g. 08012345678."
     },
     "placeholders": {
       "email_phone": "Enter your email address or phone number"
@@ -93,7 +98,7 @@
   },
   "verify": {
     "title": "Verify Your Email or Phone Number",
-    "subtext": "Please enter the 4-digit code sent to your email or phone number.",
+    "subtext": "Please enter the 6-digit code sent to your email or phone number.",
     "error": "The code you entered is incorrect. Please try again.",
     "success": "Code verified successfully!",
     "continue": "Continue",
@@ -118,7 +123,8 @@
     "settings": "Settings",
     "logout": "Log Out",
     "logoutError": "Logout failed. Please try again.",
-    "logoutSuccess": "Logout successful!"
+    "logoutSuccess": "Logout successful!",
+    "logoutPartial": "You have been signed out on this device, but we could not end the server session."
   },
   "mobile_menu": {
     "dashboard": "Dashboard",
@@ -249,9 +255,38 @@
     "dueBy": "Due by: — (No current loan)"
   },
   "dashboard": {
+    "rejectedLoan": {
+      "title": "Loan application not approved",
+      "application": "Application {{id}}",
+      "reason": "Reason",
+      "apply": "Start a new application",
+      "dismiss": "Dismiss"
+    },
     "title": "Dashboard",
     "outstandingLoanBalance": "Outstanding Loan Balance",
-    "repaymentHistory": "Repayment History"
+    "repaymentHistory": "Repayment History",
+    "pendingLoan": {
+      "pendingBadge": "Waiting for approval",
+      "pendingTitle": "Loan application submitted",
+      "pendingBody": "Your application is waiting for admin approval. We will update this page when the loan is approved.",
+      "pendingButton": "View Status",
+      "approvedBadge": "Approved",
+      "approvedTitle": "Your loan has been approved",
+      "approvedBody": "Your loan has been approved. Disbursement will start from the admin approval process, and we will update this page as the transfer moves forward.",
+      "approvedButton": "View Status",
+      "processingBadge": "Processing",
+      "processingTitle": "Your disbursement is processing",
+      "processingBody": "Disbursement to your bank account is being processed. We will update this page when the transfer is complete.",
+      "processingButton": "View Status",
+      "successfulBadge": "Disbursed",
+      "successfulTitle": "Your loan has been disbursed",
+      "successfulBody": "The money has reached your bank account. You can view your active loan from your dashboard.",
+      "successfulButton": "View Dashboard",
+      "failedBadge": "Failed",
+      "failedTitle": "Disbursement failed",
+      "failedBody": "The transfer did not land in your bank account. Please contact support or wait for the team to retry the disbursement.",
+      "failedButton": "Resolve Disbursement"
+    }
   },
 
   "newUserRepayments": {
@@ -278,7 +313,7 @@
     "amount": "Amount",
     "repaymentProgress": "Repayment Progress",
     "repaymentHistory": "Repayment History",
-    "term": "Repayment Schedule",
+    "term": "Term",
     "startDate": "Start Date",
     "dueDate": "Due Date",
     "loanPurpose": "Loan Purpose:"
@@ -299,8 +334,8 @@
   },
   "verifyPhone": {
     "title": "Verify Your Phone Number",
-    "subtext": "We've found the phone number linked to your BVN. Enter the 4-digit code sent to your phone to complete verification and continue your loan application.",
-    "error": "Invalid code. Double-check and enter the 4-digit code sent to your phone.",
+    "subtext": "We've found the phone number linked to your BVN. Enter the 6-digit code sent to your phone to complete verification and continue your loan application.",
+    "error": "Invalid code. Double-check and enter the 6-digit code sent to your phone.",
     "success": "Phone number verified successfully!",
     "resend_success": "A new verification code has been sent to your phone.",
     "continue": "Continue",
@@ -321,15 +356,25 @@
     }
   },
   "loanStep1": {
+    "wapanIdLabel": "WAPAN member ID",
+    "wapanIdRequired": "Enter your WAPAN member ID.",
+    "membershipLocked": "Association membership cannot be changed on an existing application.",
     "title": "How much would you like to borrow?",
     "placeholder": "Enter the amount you want to borrow",
     "limitNote": "Your borrowing limit is ₦{{limit}}",
+    "borrowingLimitLoading": "Loading your borrowing limit...",
     "purposeLabel": "What do you need the loan for?",
     "purposePlaceholder": "Select loan purpose",
     "otherPurposeLabel": "Others",
     "otherPurposePlaceholder": "Enter purpose",
-    "membershipLabel": "Are you a member of WAPAN?",
+    "membershipLabel": "Are you a member of an association?",
     "membershipPlaceholder": "Select Option",
+    "associationOptions": {
+      "WAPAN": "WAPAN",
+      "ASWOL": "ASWOL",
+      "RAN": "RAN",
+      "NONE": "None"
+    },
     "options": {
       "yes": "Yes",
       "no": "No",
@@ -348,10 +393,17 @@
       "loanAmountMax": "Maximum loan amount is ₦{{limit}}",
       "loanPurposeRequired": "Please select a purpose for the loan.",
       "membershipRequired": "Please indicate your membership status.",
-      "otherPurposeRequired": "Please enter a reason for selecting 'Other'."
+      "otherPurposeRequired": "Please enter a reason for selecting 'Other'.",
+      "borrowingLimitFetch": "Unable to load your borrowing limit. Please try again."
     }
   },
   "loanStep2": {
+    "banksLoading": "Loading banks...",
+    "banksError": "We couldn't load the banks. Please try again.",
+    "banksEmpty": "No banks are available right now. Please try again later.",
+    "retryBanks": "Try again",
+    "searchBanks": "Search by bank name or code",
+    "noMatchingBanks": "No matching banks found.",
     "errorForm": "Invalid entries. Please try again.",
     "accountNameLabel": "Bank Account Name",
     "accountNumberLabel": "Bank Account Number",
@@ -363,12 +415,13 @@
     "errors": {
       "accountNumberRequired": "Please enter account number.",
       "accountNumberInvalid": "Account number must be 10 digits.",
-      "bankNameRequired": "Please enter bank name."
+      "bankNameRequired": "Please enter bank name.",
+      "bankSelectionRequired": "Please select a bank from the current list."
     }
   },
   "loanStep3": {
     "formTitle": "How would you like to repay this loan?",
-     "button": "Continue",
+    "button": "Continue",
     "repaymentOptions": {
       "RECYCLABLES": "Recyclables (e.g. plastics)",
       "CASH": "Cash",
@@ -381,17 +434,16 @@
     "no": "No",
     "locationLabel": "Location",
     "selectOption": "Select Option",
-    "locations": {
-      "Gwagwalada": "Gwagwalada",
-      "Kubwa": "Kubwa",
-      "Maitama": "Maitama"
+    "locationGroups": {
+      "abuja": "Abuja",
+      "lagos": "Lagos"
     },
+    "noLagosLocations": "No Lagos drop-off locations are available yet.",
     "repaymentScheduleLabel": "Select your preferred repayment schedule",
     "repaymentScheduleOptions": {
-      "14": "14 days",
-      "21": "21 days"
+      "14 days": "14 days",
+      "21 days": "21 days"
     },
-    "days": "days",
     "errors": {
       "repaymentMethodRequired": "Please select your repayment method.",
       "knowDropOffRequired": "Please indicate if you know where to pay.",
@@ -401,11 +453,12 @@
     }
   },
   "loanStep4": {
+    "submissionSaved": "Your application has been saved.",
     "errorForm": "Something went wrong. Please try again.",
     "loanAmountPurposeLabel": "Loan Amount & Purpose",
     "howMuchToBorrowLabel": "How much would you like to borrow?",
     "loanPurposeLabel": "What do you need the loan for?",
-    "wapanMemberLabel": "Are you a member of WAPAN?",
+    "associationMembershipLabel": "Association membership",
     "otherPurposeLabel": "Other (Please specify)",
 
     "bankConfirmationLabel": "Bank Account Confirmation",
@@ -419,27 +472,82 @@
     "repaymentLocationLabel": "Location",
 
     "editButton": "Edit",
-    "continueButton": "Continue",
+    "continueButton": "Submit Application",
+    "passwordNotice": "Enter your password to submit this application for admin review.",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Please enter your password.",
+    "passwordMin": "Password must be at least 8 characters.",
 
     "yes": "Yes",
     "no": "No"
   },
+  "bankCorrection": {
+    "title": "Update bank details",
+    "nameRequired": "Please enter the account name.",
+    "save": "Save bank details",
+    "saving": "Saving...",
+    "cancel": "Cancel changes",
+    "saved": "Bank details updated.",
+    "saveError": "Unable to update bank details. Please try again.",
+    "unavailable": "Bank details can no longer be changed for this loan.",
+    "refreshError": "Your changes were saved, but the latest loan details could not be loaded. Please refresh them."
+  },
   "loanRepaymentOverview": {
     "title": "Loan Terms & Repayment Overview",
     "howMuchToBorrow": "How much would you like to borrow?",
-    "loanTerm": "Repayment Schedule",
-    "days": "days",
+    "loanTerm": "Loan Repayment Term",
+    "oneMonth": "month",
+    "months": "months",
     "monthlyRepayment": "Monthly Repayment (Plastics)",
     "totalPlastics": "Total Plastics to Repay",
     "disbursementTo": "Disbursement To",
-    "confirmationNotice": "By entering your password, you confirm acceptance of the loan terms and authorize disbursement to the selected bank account.",
-    "formError": "Password may be incorrect. Please try again.",
-    "formSuccess": "Loan confirmed and disbursed successfully.",
-    "passwordLabel": "Password",
-    "passwordPlaceholder": "Enter your password",
-    "passwordRequired": "Please enter your password",
-    "passwordMin": "Password must be at least 8 characters",
-    "button": "Confirm and Receive Loan"
+    "backToDashboardButton": "Back to dashboard",
+    "cancelButton": "Cancel Loan Application",
+    "cancelApprovedButton": "Cancel Approved Loan",
+    "cancelModalTitle": "Cancel Loan Application?",
+    "cancelModalBody": "Are you sure you want to cancel this loan application? This will cancel the pending application.",
+    "cancelApprovedModalTitle": "Cancel Approved Loan?",
+    "cancelApprovedModalBody": "Are you sure you want to cancel this approved loan? This will stop the pending disbursement before the loan is received.",
+    "cancelModalNo": "Keep application",
+    "cancelModalYes": "Cancel application",
+    "cancelApprovedModalYes": "Cancel approved loan",
+    "cancelSuccess": "Loan application cancelled successfully.",
+    "cancelError": "Unable to cancel the loan application. Please try again.",
+    "cancelMissingLoan": "No pending loan application was found.",
+    "pendingBadge": "Waiting for approval",
+    "pendingTitle": "Your loan application is under review",
+    "pendingBody": "Your application has been submitted and is waiting for admin approval. We will update your dashboard when a decision is made.",
+    "pendingDashboardButton": "Go to dashboard",
+    "approvedBadge": "Approved",
+    "approvedTitle": "Your loan has been approved",
+    "approvedBody": "Your loan has been approved. Disbursement will be handled from the admin approval process, and this page will update as the transfer progresses.",
+    "processingBadge": "Processing",
+    "processingTitle": "Your disbursement is processing",
+    "processingBody": "Disbursement to your bank account is being processed. You can return to your dashboard while we complete the transfer.",
+    "successfulBadge": "Disbursed",
+    "successfulTitle": "Your loan has been disbursed",
+    "successfulBody": "The money has reached your bank account. You can return to your dashboard to view your active loan.",
+    "failedBadge": "Failed",
+    "failedTitle": "Disbursement failed",
+    "failedBody": "The transfer did not land in your bank account. Please contact support or wait for the team to retry the disbursement.",
+    "bankAccountLabel": "Account Number",
+    "bankAccountPlaceholder": "Enter 10-digit account number",
+    "bankNameLabel": "Bank",
+    "bankNamePlaceholder": "Select bank",
+    "bankAccountRequired": "Account number is required.",
+    "bankAccountInvalid": "Account number must be 10 digits.",
+    "bankNameRequired": "Please select a bank.",
+    "bankUpdateToggleButton": "Update Bank Details",
+    "bankUpdateButton": "Save Bank Details",
+    "bankUpdateCancelButton": "Cancel",
+    "bankUpdateSuccess": "Bank details updated successfully.",
+    "bankUpdateError": "Unable to update bank details. Please try again.",
+    "statusUnavailableTitle": "Loan application status updated",
+    "statusUnavailableBody": "This loan application currently has a status of {{status}}. Please return to your dashboard for the latest details.",
+    "noPendingTitle": "No pending loan application",
+    "noPendingBody": "You do not have a pending loan application to review.",
+    "noPendingButton": "Back to dashboard"
   },
   "loanApprovalModal": {
     "title": "Loan Approved & Sent!",
@@ -451,7 +559,9 @@
     "title": "Cancel Application?",
     "body": "Are you sure you want to cancel? Any information you've entered so far will be lost.",
     "noButton": "No, go back",
-    "yesButton": "Yes, cancel"
+    "yesButton": "Yes, clear form",
+    "cancelSuccess": "Loan application cancelled successfully.",
+    "cancelError": "Unable to cancel the loan application. Please try again."
   },
   "repaymentsHistoryWrapper": {
     "noRepaymentData": "No repayment data found for this loan."
@@ -529,6 +639,7 @@
       "selectDob": "Select your date of birth",
       "dobWarning": "Please enter a correct date of birth, you won't be able to change it again.",
       "country": "Country",
+      "countryLocked": "Country is locked to Nigeria for now.",
       "selectCountry": "Select country",
       "state": "State",
       "selectState": "Select State",
@@ -587,13 +698,13 @@
     "success": "A reset code has been sent to your email or phone.",
     "errors": {
       "email_or_phone_required": "Email or phone number is required.",
-      "invalid_email_or_phone": "Please enter a valid email or 11-digit phone number."
+      "invalid_email_or_phone": "Please enter a valid email or Nigerian phone number, e.g. 08012345678."
     }
   },
 
   "settingsVerify": {
     "title": "Verify Your Email Address or Phone Number",
-    "subtext": "We’ve sent a 4-digit code to your email or phone. Please enter it below to verify your account.",
+    "subtext": "We’ve sent a 6-digit code to your email or phone. Please enter it below to verify your account.",
     "continue": "Continue",
     "resend": "Resend code",
     "resend_in": "Resend code in",
@@ -747,5 +858,10 @@
     "previous": "Previous",
     "next": "Next",
     "perPage": "Per page"
+  },
+  "app_error": {
+    "title": "Something went wrong",
+    "message": "The app needs to refresh to load the latest version.",
+    "refresh": "Refresh"
   }
 }

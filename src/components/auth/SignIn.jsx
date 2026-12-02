@@ -1,24 +1,72 @@
-
-
-import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useState, useEffect } from "react";
-import WapfiLogo from "../WapfiLogo";
-import BackgroundImage from "../BackgroundImage";
-import AuthFooter from "./AuthFooter";
-import { useNavigate } from "react-router-dom";
-import axios from "../../api/axios";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
+import * as yup from "yup";
+import { signIn } from "../../api/authApi";
+import BackgroundImage from "../BackgroundImage";
 import LoadingSpinner from "../LoadingSpinner";
+import WapfiLogo from "../WapfiLogo";
+import AuthFooter from "./AuthFooter";
+import AuthSuccessModal from "./AuthSuccessModal";
 
 function SignIn() {
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [fadeIn, setFadeIn] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [logoutResult, setLogoutResult] = useState(null);
+  const successTimerRef = useRef(null);
+
+  useEffect(() => {
+    const expired = sessionStorage.getItem("sessionExpired");
+
+    if (expired !== "true") {
+      return undefined;
+    }
+
+    setSessionExpired(true);
+
+    const timer = setTimeout(() => {
+      setSessionExpired(false);
+      sessionStorage.removeItem("sessionExpired");
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const storedResult = sessionStorage.getItem("logoutResult");
+
+    if (!storedResult) {
+      return undefined;
+    }
+
+    try {
+      setLogoutResult(JSON.parse(storedResult));
+    } catch {
+      sessionStorage.removeItem("logoutResult");
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      setLogoutResult(null);
+      sessionStorage.removeItem("logoutResult");
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     setFadeIn(true);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+    };
   }, []);
 
   const { t } = useTranslation();
@@ -31,7 +79,7 @@ function SignIn() {
         value
           ?.replace(/[\u{1F600}-\u{1F6FF}]/gu, "")
           .trim()
-          .toLowerCase()
+          .toLowerCase(),
       )
       .required(t("sign_in.errors.email_or_phone_required"))
       .test(
@@ -39,9 +87,10 @@ function SignIn() {
         t("sign_in.errors.invalid_email_or_phone"),
         (value) => {
           return (
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^\d{11}$/.test(value)
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
+            /^0(?:70|80|81|90|91)\d{8}$/.test(value)
           );
-        }
+        },
       ),
     password: yup
       .string()
@@ -50,7 +99,7 @@ function SignIn() {
   });
 
   const [showFormError, setShowFormError] = useState("");
-  const [showSuccessMessage, setShowSuccessMessage] = useState("");
+  const [successModal, setSuccessModal] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -69,6 +118,10 @@ function SignIn() {
   }, [setValue]);
 
   const onSubmit = async (loginData) => {
+    setLogoutResult(null);
+    sessionStorage.removeItem("logoutResult");
+    setSessionExpired(false);
+    sessionStorage.removeItem("sessionExpired");
     setLoading(true);
 
     try {
@@ -77,68 +130,36 @@ function SignIn() {
       } else {
         localStorage.removeItem("rememberedEmailPhone");
       }
-
-      const response = await axios.post(
-        "/auth/sign_in",
-        {
-          identifier: loginData.emailPhone,
-          password: loginData.password,
-          remember_me: loginData.rememberMe,
-        }
-        // { withCredentials: true }
-      );
+      const response = await signIn({
+        identifier: loginData.emailPhone,
+        password: loginData.password,
+        remember_me: loginData.rememberMe,
+      });
 
       if (response.status === 200) {
-        localStorage.setItem("auth_token", response.data.token);
-        // console.log("Token saved:", response.data.token);
         // setShowFormError("");
-        setShowSuccessMessage(response.data?.message);
         reset();
-        console.log(response.data?.message)
 
         // navigate to dashboard
         const userRole = response.data?.role || null;
-        if (userRole === "WAPFI_SUPER_ADMIN" || userRole === "WAPFI_ADMIN") {
-          setTimeout(() => {
-            // reset state and navigate
-            setShowSuccessMessage("");
-            navigate("/admin/dashboard");
-          }, 3000);
-        } else {
-          console.log("User detected");
-          setTimeout(() => {
-            // reset state and navigate
-            setShowSuccessMessage("");
-            navigate("/dashboard");
-          }, 3000);
-        }
+        const redirectPath =
+          userRole === "WAPFI_SUPER_ADMIN" || userRole === "WAPFI_ADMIN"
+            ? "/admin/dashboard"
+            : "/dashboard";
+
+        setSuccessModal({
+          message: response.data?.message || t("sign_in.success"),
+          redirectPath,
+        });
+
+        successTimerRef.current = setTimeout(() => {
+          setSuccessModal(null);
+          navigate(redirectPath);
+        }, 2500);
       }
-
-      // localStorage.setItem("auth_token", response.data.token);
-      // // console.log("Token saved:", response.data.token);
-      // setShowFormError(false);
-      // setShowSuccessMessage(true);
-
-      // // navigate to dashboard
-      // const userRole = response.data?.role || null;
-      // if (userRole === "WAPFI_SUPER_ADMIN" || userRole === "WAPFI_ADMIN") {
-      //   setTimeout(() => {
-      //     // reset state and navigate
-      //     setShowSuccessMessage(false);
-      //     navigate("/admin/dashboard");
-      //   }, 3000);
-      // } else {
-      //   console.log("User detected");
-      //   setTimeout(() => {
-      //     // reset state and navigate
-      //     setShowSuccessMessage(false);
-      //     navigate("/dashboard");
-      //   }, 3000);
-      // }
     } catch (error) {
       console.error("Login error:", error);
       setShowFormError(error.response?.data?.message);
-      console.log(error.response?.data?.message);
       setTimeout(() => {
         // reset state
         setShowFormError("");
@@ -150,14 +171,29 @@ function SignIn() {
 
   return (
     <div
-      className={`w-full max-w-screen flex flex-col lg:flex-row justify-between lg:flex lg:justify-center lg:my-10 2xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
+      className={`w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:px-6 lg:my-10 xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
         fadeIn ? "opacity-100" : "opacity-0"
       }`}
     >
+      {successModal && (
+        <AuthSuccessModal
+          title={t("sign_in.success_title")}
+          message={successModal.message}
+          buttonText={t("sign_in.success_button")}
+          onContinue={() => {
+            const redirectPath = successModal.redirectPath;
+            if (successTimerRef.current) {
+              clearTimeout(successTimerRef.current);
+            }
+            setSuccessModal(null);
+            navigate(redirectPath);
+          }}
+        />
+      )}
       {/* <WapfiLogo /> */}
-      <div className="px-3">
+      <div className="px-3 lg:px-0 lg:w-[48%] lg:min-w-0 lg:max-w-[600px]">
         <WapfiLogo />
-        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:gap-[40px] lg:self-center lg:mx-12 xl:mx-14 2xl:ml-32">
+        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:w-full lg:px-4 lg:mx-auto lg:gap-[40px]">
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="w-full flex flex-col gap-1 self-stretch md:text-[18px]"
@@ -171,15 +207,43 @@ function SignIn() {
                 {t("sign_in.login_prompt")}
               </p>
             </div>
+            {sessionExpired && (
+              <p
+                className="text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3"
+                role="alert"
+              >
+                {t("sign_in.session_expired")}
+              </p>
+            )}
+
+            {logoutResult && (
+              <div className="mb-3">
+                <p
+                  className={
+                    logoutResult.type === "success"
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }
+                  role={logoutResult.type === "success" ? "status" : "alert"}
+                >
+                  {logoutResult.serverMessage ||
+                    (logoutResult.type === "success"
+                      ? t("sidebar.logoutSuccess")
+                      : t("sidebar.logoutError"))}
+                </p>
+
+                {logoutResult.type === "warning" && (
+                  <p className="text-sm text-amber-700 mt-1">
+                    {t("sidebar.logoutPartial")}
+                  </p>
+                )}
+              </div>
+            )}
 
             {showFormError && (
               <p className="text-red-500 mb-3">
                 {showFormError || t("sign_in.invalid_credentials")}
               </p>
-            )}
-
-            {showSuccessMessage && (
-              <p className="text-green-500 mb-3">{showSuccessMessage || t("sign_in.success")}</p>
             )}
 
             <label className="text-[#222] gap-2">
@@ -201,12 +265,6 @@ function SignIn() {
             <br />
             <label className="text-[#222] gap-2">
               {t("sign_in.password")} <br />
-              {/* <input
-                {...register("password")}
-                type={showPassword ? "text" : "password"}
-                placeholder={t("sign_in.placeholders.password")}
-                className="text-[rgba(34,34,34,0.50)] border-[#00000026] w-full gap-3 border-1 rounded-lg p-[14px]"
-              /> */}
               <div className="relative w-full">
                 <input
                   {...register("password")}

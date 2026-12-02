@@ -48,32 +48,32 @@ export const getLoanApplications = async (params = {}) => {
   }
 };
 
-export const updateLoanApplicationStatus = async (loanId, status) => {
+export const updateLoanApplicationStatus = async (loanId, statusOrPayload) => {
   try {
-    const response = await axios.patch(`/admins/loans/${loanId}/status`, { status });
+    const payload =
+      typeof statusOrPayload === 'string'
+        ? { status: statusOrPayload }
+        : statusOrPayload;
+
+    const response = await axios.patch(`/admins/loans/${loanId}/status`, payload);
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-// Loan Repayments
-export const getRepayments = async (params = {}) => {
+export const retryLoanDisbursement = async (loanId) => {
   try {
-    const response = await axios.get('/admins/repayments', { params });
+    const response = await axios.post(`/admins/loans/${loanId}/retry-disbursement`);
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const addRepayment = async (repaymentData) => {
-  try {
-    const response = await axios.post('/admins/repayments', repaymentData);
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
+export const getDisbursements = async (params = {}, signal) => {
+  const response = await axios.get('/admins/disbursements', { params, signal });
+  return response.data;
 };
 
 // Analytics

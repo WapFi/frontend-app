@@ -1,16 +1,14 @@
-
-
-import arrowTimer from "../../assets/arrow-timer.svg";
-import { useState, useEffect, useRef } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import * as yup from "yup";
 import { useTranslation } from "react-i18next";
-import LoadingSpinner from "../LoadingSpinner";
 import { useNavigate } from "react-router-dom";
+import * as yup from "yup";
 import { verifyIdentity } from "../../api/apiData";
-import { use_UserData } from "../../context/UserContext";
+import arrowTimer from "../../assets/arrow-timer.svg";
 import { useNotifications } from "../../context/NotificationContext";
+import { use_UserData } from "../../context/UserContext";
+import LoadingSpinner from "../LoadingSpinner";
 
 export default function VerifyPhoneNumber() {
   const [fadeIn, setFadeIn] = useState(false);
@@ -18,12 +16,13 @@ export default function VerifyPhoneNumber() {
   const { userData, refreshUserData } = use_UserData();
   const { refreshNotificationsCount } = useNotifications();
 
-
   // Refs for inputs
   const firstRef = useRef(null);
   const secondRef = useRef(null);
   const thirdRef = useRef(null);
   const fourthRef = useRef(null);
+  const fifthRef = useRef(null);
+  const sixthRef = useRef(null);
 
   useEffect(() => {
     setFadeIn(true);
@@ -55,6 +54,18 @@ export default function VerifyPhoneNumber() {
         return /^\d{1}$/.test(value);
       }),
     fourthDigit: yup
+      .string()
+      .required(t("verifyPhone.errors.digit_required"))
+      .test("is-digit", t("verifyPhone.errors.invalid_digit"), (value) => {
+        return /^\d{1}$/.test(value);
+      }),
+    fifthDigit: yup
+      .string()
+      .required(t("verifyPhone.errors.digit_required"))
+      .test("is-digit", t("verifyPhone.errors.invalid_digit"), (value) => {
+        return /^\d{1}$/.test(value);
+      }),
+    sixthDigit: yup
       .string()
       .required(t("verifyPhone.errors.digit_required"))
       .test("is-digit", t("verifyPhone.errors.invalid_digit"), (value) => {
@@ -93,16 +104,17 @@ export default function VerifyPhoneNumber() {
       otpCode.firstDigit +
       otpCode.secondDigit +
       otpCode.thirdDigit +
-      otpCode.fourthDigit;
+      otpCode.fourthDigit +
+      otpCode.fifthDigit +
+      otpCode.sixthDigit;
     try {
       setLoading(true);
       const response = await verifyIdentity("phone", code);
 
       if (response.status) {
         setShowVerificationSuccess(response.data?.message);
+        setLoading(false);
         await refreshNotificationsCount();
-        
-        console.log(response.data?.message);
 
         // refresh user data to make sure we get the latest data
         const updatedUserData = await refreshUserData();
@@ -182,7 +194,9 @@ export default function VerifyPhoneNumber() {
           )}
 
           {showVerificationSuccess && (
-            <p className="text-green-500 mb-3">{showVerificationSuccess || t("verifyPhone.success")}</p>
+            <p className="text-green-500 mb-3">
+              {showVerificationSuccess || t("verifyPhone.success")}
+            </p>
           )}
 
           {showResendSuccess && (
@@ -197,7 +211,7 @@ export default function VerifyPhoneNumber() {
           </button>
         </div>
 
-        <div className="w-[263px] flex justify-center items-center gap-3 mx-auto -mt-2.5 text-[rgba(34,34,34,0.50)]">
+        <div className="w-full max-w-[384px] flex justify-center items-center gap-2 sm:gap-3 mx-auto -mt-2.5 text-[rgba(34,34,34,0.50)]">
           <input
             type="text"
             maxLength={1}
@@ -233,16 +247,38 @@ export default function VerifyPhoneNumber() {
             maxLength={1}
             {...register("fourthDigit")}
             ref={mergeRefs(register("fourthDigit").ref, fourthRef)}
-            onChange={(e) => handleInput(e, null, thirdRef)}
-            onKeyDown={(e) => handleInput(e, null, thirdRef)}
+            onChange={(e) => handleInput(e, fifthRef, thirdRef)}
+            onKeyDown={(e) => handleInput(e, fifthRef, thirdRef)}
+            className="text-center w-[50px] h-[50px] border p-3.5 rounded-[8px] border-[rgba(0,0,0,0.15)]"
+          />
+
+          <input
+            type="text"
+            maxLength={1}
+            {...register("fifthDigit")}
+            ref={mergeRefs(register("fifthDigit").ref, fifthRef)}
+            onChange={(e) => handleInput(e, sixthRef, fourthRef)}
+            onKeyDown={(e) => handleInput(e, sixthRef, fourthRef)}
+            className="text-center w-[50px] h-[50px] border p-3.5 rounded-[8px] border-[rgba(0,0,0,0.15)]"
+          />
+
+          <input
+            type="text"
+            maxLength={1}
+            {...register("sixthDigit")}
+            ref={mergeRefs(register("sixthDigit").ref, sixthRef)}
+            onChange={(e) => handleInput(e, null, fifthRef)}
+            onKeyDown={(e) => handleInput(e, null, fifthRef)}
             className="text-center w-[50px] h-[50px] border p-3.5 rounded-[8px] border-[rgba(0,0,0,0.15)]"
           />
         </div>
         <button
-          disabled={loading}
+          disabled={loading || Boolean(showVerificationSuccess)}
           type="submit"
           className={`text-center w-full my-6 rounded-[50px] text-[#FFF] font-medium bg-[#439182] py-3 px-3 hover:opacity-80 transition-opacity duration-300 ${
-            loading ? "duration-300 cursor-not-allowed" : "cursor-pointer"
+            loading || showVerificationSuccess
+              ? "duration-300 cursor-not-allowed"
+              : "cursor-pointer"
           }`}
         >
           {loading ? <LoadingSpinner /> : t("verifyPhone.continue")}

@@ -1,19 +1,13 @@
-
-
-
 import { useEffect, useState } from "react";
-import UserDetailsModal from "../modals/UserDetailsModal";
-import UserAvatar from "../../common/UserAvatar";
-import {
-  getVerifications,
-  processIdentityVerification,
-} from "../../../api/adminApi";
-import unverifiedIcon from "../../../assets/unverified icon.svg";
-import verifiedIcon from "../../../assets/verified icon.svg";
-import calendarIcon from "../../../assets/calendar icon.svg";
-import chevronDown from "../../../assets/chevron-down.svg";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { getVerifications } from "../../../api/adminApi";
+import calendarIcon from "../../../assets/calendar icon.svg";
+import chevronDown from "../../../assets/chevron-down.svg";
+import unverifiedIcon from "../../../assets/unverified icon.svg";
+import verifiedIcon from "../../../assets/verified icon.svg";
+import UserAvatar from "../../common/UserAvatar";
+import UserDetailsModal from "../modals/UserDetailsModal";
 
 function formatDateText(date) {
   if (!date) return "";
@@ -27,13 +21,13 @@ function formatDateText(date) {
 function BVNVerification() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [showUserModal, setShowUserModal] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
   const [startDate, setStartDate] = useState(null);
   const [bvnData, setBvnData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [actionLoading, setActionLoading] = useState(null);
 
   // pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -41,7 +35,17 @@ function BVNVerification() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalVerifications, setTotalVerifications] = useState(0);
   const [showPerPageDropdown, setShowPerPageDropdown] = useState(false);
-  const perPageOptions = [10, 20, 30, 40, 50];
+  const perPageOptions = [5, 10, 25, 50];
+
+  const handleUserClick = (user) => {
+    setSelectedUser(user);
+    setShowUserModal(true);
+  };
+
+  const handleCloseUserModal = () => {
+    setShowUserModal(false);
+    setSelectedUser(null);
+  };
 
   // debounce search
   useEffect(() => {
@@ -79,47 +83,6 @@ function BVNVerification() {
     fetchBVNs();
   }, [debouncedSearchTerm, startDate, currentPage, itemsPerPage]);
 
-  const handleUserClick = (user) => {
-    setSelectedUser(user);
-    setShowUserModal(true);
-  };
-  const handleCloseUserModal = () => {
-    setShowUserModal(false);
-    setSelectedUser(null);
-  };
-
-  const handleVerify = async (userId) => {
-    setActionLoading(userId);
-    try {
-      await processIdentityVerification(userId, "VERIFY", "BVN");
-      setBvnData((prev) =>
-        prev.map((u) =>
-          u._id === userId ? { ...u, status: "verified" } : u
-        )
-      );
-    } catch (err) {
-      alert("Failed to verify user");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleReject = async (userId) => {
-    setActionLoading(userId);
-    try {
-      await processIdentityVerification(userId, "REJECT", "BVN");
-      setBvnData((prev) =>
-        prev.map((u) =>
-          u._id === userId ? { ...u, status: "rejected" } : u
-        )
-      );
-    } catch (err) {
-      alert("Failed to reject user");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
   // pagination handlers like LoanHistory
   const handlePreviousPage = () => setCurrentPage((p) => Math.max(p - 1, 1));
   const handleNextPage = () =>
@@ -130,14 +93,9 @@ function BVNVerification() {
     setShowPerPageDropdown(false);
   };
 
-  // showing X–Y
-  const startCount = (currentPage - 1) * itemsPerPage + 1;
-  const endCount = Math.min(currentPage * itemsPerPage, totalVerifications);
-
   if (loading)
     return <div className="p-6 text-center">Loading BVN verifications...</div>;
-  if (error)
-    return <div className="p-6 text-center text-red-500">{error}</div>;
+  if (error) return <div className="p-6 text-center text-red-500">{error}</div>;
 
   return (
     <div className="space-y-6">
@@ -183,8 +141,12 @@ function BVNVerification() {
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
           </svg>
         </div>
       </div>
@@ -227,8 +189,12 @@ function BVNVerification() {
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
           </div>
         </div>
@@ -236,30 +202,47 @@ function BVNVerification() {
 
       {/* Table */}
       <div className="bg-white rounded-lg shadow">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto md:overflow-visible">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">BVN</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
+                  Name
+                </th>
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Phone
+                </th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
+                  BVN
+                </th>
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Date
+                </th>
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Action
+                </th>
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider md:hidden">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {bvnData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
+                  <td
+                    colSpan={5}
+                    className="px-6 py-4 text-center text-gray-500"
+                  >
                     No BVN verifications found.
                   </td>
                 </tr>
               ) : (
                 bvnData.map((user) => (
                   <tr key={user._id || user.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-3 py-4 sm:px-6">
                       <div className="flex items-center">
                         <UserAvatar user={user} />
                         <div className="ml-3">
@@ -272,9 +255,13 @@ function BVNVerification() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{user.phone}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{user.bvn || user.identity_value}</td>
-                    <td className="px-6 py-4">
+                    <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {user.phone}
+                    </td>
+                    <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 sm:px-6">
+                      {user.bvn || user.identity_value}
+                    </td>
+                    <td className="hidden md:table-cell px-6 py-4">
                       {user.bvn_verified === true ? (
                         <div className="inline-flex gap-1 items-center py-[2px] px-1.5 rounded-[6px] text-[#16A34A] text-xs border border-[#D3F3DF] bg-[#F2FDF5] w-max min-w-0">
                           <img src={verifiedIcon} alt="verified icon" />
@@ -287,39 +274,33 @@ function BVNVerification() {
                         </div>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(user.created_at).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
                       })}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      {user.status === "unverified" ? (
-                        <button
-                          onClick={() => handleVerify(user._id)}
-                          className="text-yellow-600 hover:text-yellow-900"
-                          disabled={actionLoading === user._id}
-                        >
-                          {actionLoading === user._id ? "Verifying..." : "Verify"}
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleUserClick(user)}
-                          className="text-yellow-600 hover:text-yellow-900"
-                        >
-                          View
-                        </button>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
-                        onClick={() => handleReject(user._id)}
-                        className="text-red-600 hover:text-red-900"
-                        disabled={actionLoading === user._id}
+                        onClick={() => handleUserClick(user)}
+                        className="text-yellow-600 hover:text-yellow-900"
                       >
-                        {actionLoading === user._id ? "Rejecting..." : "Reject"}
+                        View
                       </button>
+                    </td>
+                    <td className="px-3 py-4 md:hidden">
+                      {user.bvn_verified === true ? (
+                        <div className="inline-flex gap-1 items-center py-[2px] px-1.5 rounded-[6px] text-[#16A34A] text-xs border border-[#D3F3DF] bg-[#F2FDF5] w-max min-w-0">
+                          <img src={verifiedIcon} alt="verified icon" />
+                          <span>Verified</span>
+                        </div>
+                      ) : (
+                        <div className="inline-flex gap-1 items-center py-[2px] px-1.5 rounded-[6px] text-[#EF4444] text-xs border border-[rgba(239,68,68,0.15)] bg-[rgba(239,68,68,0.08)] w-max min-w-0">
+                          <img src={unverifiedIcon} alt="unverified icon" />
+                          <span>Unverified</span>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -339,10 +320,6 @@ function BVNVerification() {
           >
             Previous
           </button>
-
-          <span className="text-sm text-gray-600">
-            Showing {startCount}-{endCount} of {totalVerifications}
-          </span>
 
           <div className="relative">
             <div
@@ -379,8 +356,6 @@ function BVNVerification() {
           </button>
         </div>
       )}
-
-      {/* User Details Modal */}
       {showUserModal && selectedUser && (
         <UserDetailsModal user={selectedUser} onClose={handleCloseUserModal} />
       )}

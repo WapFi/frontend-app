@@ -1,10 +1,10 @@
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useState } from "react";
-import LoadingSpinner from "../LoadingSpinner";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import axios from "../../api/axios";
+import * as yup from "yup";
+import { resetPassword } from "../../api/authApi";
+import LoadingSpinner from "../LoadingSpinner";
 
 export default function PasswordResetForm() {
   const [loading, setLoading] = useState(false);
@@ -25,7 +25,7 @@ export default function PasswordResetForm() {
       .min(8, t("passwordResetForm.errors.password_min"))
       .oneOf(
         [yup.ref("newPassword"), null],
-        t("passwordResetForm.errors.passwords_do_not_match")
+        t("passwordResetForm.errors.passwords_do_not_match"),
       ),
   });
 
@@ -33,8 +33,19 @@ export default function PasswordResetForm() {
     register,
     handleSubmit,
     reset,
+    watch,
+    trigger,
     formState: { errors },
   } = useForm({ mode: "onChange", resolver: yupResolver(schema) });
+
+  const newPassword = watch("newPassword");
+  const confirmedPassword = watch("confirmedPassword");
+
+  useEffect(() => {
+    if (confirmedPassword) {
+      trigger("confirmedPassword");
+    }
+  }, [newPassword, confirmedPassword, trigger]);
 
   const onSubmit = async (passwordData) => {
     setLoading(true);
@@ -47,7 +58,8 @@ export default function PasswordResetForm() {
     try {
       // get otp code
       const otp = localStorage.getItem("otpCode");
-      const response = await axios.patch("/auth/reset_password", {
+      const response = await resetPassword({
+        identifier: localStorage.getItem("userIdentifier"),
         code: otp,
         new_password: passwordData.newPassword,
       });
@@ -57,16 +69,16 @@ export default function PasswordResetForm() {
 
         // now remove otp code
         localStorage.removeItem("otpCode");
+        localStorage.removeItem("userIdentifier");
         reset();
       } else {
         setShowFormError(response.data?.message);
       }
     } catch (error) {
-      console.log(error);
       setShowFormError(error.response?.data?.message);
     } finally {
+      setLoading(false);
       setTimeout(() => {
-        setLoading(false);
         setShowSuccessMessage("");
         setShowFormError("");
       }, 3000);

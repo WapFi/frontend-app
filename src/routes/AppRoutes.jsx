@@ -1,98 +1,246 @@
+import { lazy, Suspense, useEffect } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import SplashScreen from "../components/SplashScreen";
-import SiteLanguage from "../components/SiteLanguage";
-import SignUpAccountVerification from "../components/auth/SignUpAccountVerification";
-import SignIn from "../components/auth/SignIn";
-import ForgotPassword from "../components/auth/ForgotPassword";
-import VerifyPhoneEmail from "../components/auth/VerifyPhoneEmail";
-import ChangePassword from "../components/auth/ChangePassword";
-import Layout from "../components/dashboard/layout/Layout";
-import LoanDetailsScreenMobile from "../components/dashboard/LoanDetailsScreenMobile";
-import PrivateRoute from "./PrivateRoute";
-import AdminRoute from "./AdminRoute";
-import DashboardWrapper from "../components/dashboard/DashboardWrapper";
+import PageLoader from "../components/PageLoader";
 
-// Admin components
+// Structural components — always needed immediately, not lazy-loaded
 import AdminLayout from "../components/admin/layout/AdminLayout";
-import AdminDashboard from "../components/admin/dashboard/AdminDashboard";
-import UserManagement from "../components/admin/user-management/UserManagement";
-import AdminManagement from "../components/admin/admin-management/AdminManagement";
-import BVNVerification from "../components/admin/kyc/BVNVerification";
-import NINVerification from "../components/admin/kyc/NINVerification";
-import LoanApplications from "../components/admin/loans/LoanApplications";
-import LoanRepaymentManagement from "../components/admin/repayments/LoanRepaymentManagement";
-import AddRepayment from "../components/admin/repayments/AddRepayment";
-import Analytics from "../components/admin/analytics/Analytics";
-
-// Loan form steps
-import { LoanFormProvider } from "../context/LoanFormContext";
-import LoanFlowWrapper from "../components/take a loan/LoanFlowWrapper";
-import EnterBVN from "../components/take a loan/EnterBVN";
-import VerifyPhoneNumber from "../components/take a loan/VerifyPhoneNumber";
-import Step1LoanAmount from "../components/take a loan/Step1LoanAmount";
-import Step2BankAccount from "../components/take a loan/Step2BankAccount";
-import Step3LoanRepayment from "../components/take a loan/Step3LoanRepayment";
-import Step4Summary from "../components/take a loan/Step4Summary";
-import LoanRepaymentOverview from "../components/take a loan/LoanRepaymentOverview";
-import LoanHistory from "../components/repayments/LoanHistory";
-
-// repayments
-import { RepaymentsProvider } from "../context/RepaymentsContext";
-import Repayments from "../components/repayments/Repayments";
-// import RecyclablesRepaymentTable from "../components/repayments/RecyclabesRepaymentTable";
-import RepaymentsHistoryWrapper from "../components/repayments/RepaymentsHistoryWrapper";
-
-// disbursed loans
+import SignOut from "../components/auth/SignOut";
+import Layout from "../components/dashboard/layout/Layout";
+import LazyLoadErrorBoundary from "../components/LazyLoadErrorBoundary";
 import { DisbursedLoansProvider } from "../context/DisbursedLoansContext";
-import DisbursedLoans from "../components/disbursed loans/DisbursedLoans";
-
-// credit scores
-import CreditScore from "../components/credit score/CreditScore";
-import SettingsWrapper from "../components/settings/SettingsWrapper";
-
-// settings
-import IdentityVerification from "../components/settings/IdentityVerification";
-import { UserContextProvider } from "../context/UserContext";
-import SettingsChangePassword from "../components/settings/SettingsChangePassword";
-import SettingsForgotPassword from "../components/settings/SettingsForgotPassword";
-import SettingsVerifyEmailPhone from "../components/settings/SettingsVerifyEmailPhone";
-import PasswordResetForm from "../components/settings/PasswordResetForm";
-import Notifications from "../components/settings/Notifications";
-import Support from "../components/settings/Support";
-
-// profile
-// import ProfileNotifications from "../components/profile/ProfileNotifications";
+import { LoanFormProvider } from "../context/LoanFormContext";
 import { NotificationProvider } from "../context/NotificationContext";
+import { UserContextProvider } from "../context/UserContext";
+import { useAdminRole } from "../context/AdminRoleContext";
+import AdminRoute from "./AdminRoute";
+import PrivateRoute from "./PrivateRoute";
+
+// Lazy-loaded page components
+const SplashScreen = lazy(() => import("../components/SplashScreen"));
+const SiteLanguage = lazy(() => import("../components/SiteLanguage"));
+const SignUpAccountVerification = lazy(
+  () => import("../components/auth/SignUpAccountVerification"),
+);
+const SignIn = lazy(() => import("../components/auth/SignIn"));
+// const SignOut = lazy(() => import("../components/auth/SignOut"));
+const ForgotPassword = lazy(() => import("../components/auth/ForgotPassword"));
+const VerifyPhoneEmail = lazy(
+  () => import("../components/auth/VerifyPhoneEmail"),
+);
+const ChangePassword = lazy(() => import("../components/auth/ChangePassword"));
+const LoanDetailsScreenMobile = lazy(
+  () => import("../components/dashboard/LoanDetailsScreenMobile"),
+);
+const DashboardWrapper = lazy(
+  () => import("../components/dashboard/DashboardWrapper"),
+);
+
+// Admin pages
+const AdminDashboard = lazy(
+  () => import("../components/admin/dashboard/AdminDashboard"),
+);
+const UserManagement = lazy(
+  () => import("../components/admin/user-management/UserManagement"),
+);
+const AdminManagement = lazy(
+  () => import("../components/admin/admin-management/AdminManagement"),
+);
+const Sponsors = lazy(() => import("../components/admin/funding/Sponsors"));
+const Funds = lazy(() => import("../components/admin/funding/Funds"));
+const FundLedger = lazy(() => import("../components/admin/funding/FundLedger"));
+const Settlements = lazy(() => import("../components/admin/funding/Settlements"));
+const WriteOffs = lazy(() => import("../components/admin/funding/WriteOffs"));
+const BVNVerification = lazy(
+  () => import("../components/admin/kyc/BVNVerification"),
+);
+const NINVerification = lazy(
+  () => import("../components/admin/kyc/NINVerification"),
+);
+const LoanApplications = lazy(
+  () => import("../components/admin/loans/LoanApplications"),
+);
+const LoanRepaymentManagement = lazy(
+  () => import("../components/admin/repayments/LoanRepaymentManagement"),
+);
+const AddRepayment = lazy(
+  () => import("../components/admin/repayments/AddRepayment"),
+);
+const Analytics = lazy(() => import("../components/admin/analytics/Analytics"));
+
+// Loan flow pages
+const LoanFlowWrapper = lazy(
+  () => import("../components/take a loan/LoanFlowWrapper"),
+);
+// const EnterBVN = lazy(() => import("../components/take a loan/EnterBVN"));
+// const VerifyPhoneNumber = lazy(
+//   () => import("../components/take a loan/VerifyPhoneNumber"),
+// );
+const Step1LoanAmount = lazy(
+  () => import("../components/take a loan/Step1LoanAmount"),
+);
+const Step2BankAccount = lazy(
+  () => import("../components/take a loan/Step2BankAccount"),
+);
+const Step3LoanRepayment = lazy(
+  () => import("../components/take a loan/Step3LoanRepayment"),
+);
+const Step4Summary = lazy(
+  () => import("../components/take a loan/Step4Summary"),
+);
+const LoanRepaymentOverview = lazy(
+  () => import("../components/take a loan/LoanRepaymentOverview"),
+);
+const LoanHistory = lazy(() => import("../components/repayments/LoanHistory"));
+
+// Repayments
+const RepaymentsHistoryWrapper = lazy(
+  () => import("../components/repayments/RepaymentsHistoryWrapper"),
+);
+
+// Disbursed loans
+const DisbursedLoans = lazy(
+  () => import("../components/disbursed loans/DisbursedLoans"),
+);
+
+// Credit score
+const CreditScore = lazy(
+  () => import("../components/credit score/CreditScore"),
+);
+
+// Settings
+const SettingsWrapper = lazy(
+  () => import("../components/settings/SettingsWrapper"),
+);
+const IdentityVerification = lazy(
+  () => import("../components/settings/IdentityVerification"),
+);
+const SettingsChangePassword = lazy(
+  () => import("../components/settings/SettingsChangePassword"),
+);
+const SettingsForgotPassword = lazy(
+  () => import("../components/settings/SettingsForgotPassword"),
+);
+const SettingsVerifyEmailPhone = lazy(
+  () => import("../components/settings/SettingsVerifyEmailPhone"),
+);
+const PasswordResetForm = lazy(
+  () => import("../components/settings/PasswordResetForm"),
+);
+const Notifications = lazy(
+  () => import("../components/settings/Notifications"),
+);
+const Support = lazy(() => import("../components/settings/Support"));
+
+// // Tiny helper to avoid repeating Suspense on every route element
+// const S = ({ children }) => (
+//   <Suspense fallback={<PageLoader />}>{children}</Suspense>
+// );
+
+const S = ({ children }) => (
+  <LazyLoadErrorBoundary>
+    <Suspense fallback={<PageLoader />}>{children}</Suspense>
+  </LazyLoadErrorBoundary>
+);
+
+const PageTitle = ({ title, children }) => {
+  useEffect(() => {
+    document.title = `${title} | Wapfi`;
+  }, [title]);
+
+  return children;
+};
+
+const SuperAdminRoute = ({ children }) => {
+  const { isSuperAdmin } = useAdminRole();
+
+  if (!isSuperAdmin) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  return children;
+};
 
 const router = createBrowserRouter([
   // Public routes
   {
     path: "/",
-    element: <SplashScreen />,
+    element: (
+      <PageTitle title="Welcome">
+        <S>
+          <SplashScreen />
+        </S>
+      </PageTitle>
+    ),
   },
   {
     path: "/select-language",
-    element: <SiteLanguage />,
+    element: (
+      <PageTitle title="Select Language">
+        <S>
+          <SiteLanguage />
+        </S>
+      </PageTitle>
+    ),
   },
   {
     path: "/sign-up",
-    element: <SignUpAccountVerification />,
+    element: (
+      <PageTitle title="Sign Up">
+        <S>
+          <SignUpAccountVerification />
+        </S>
+      </PageTitle>
+    ),
   },
   {
     path: "/sign-in",
-    element: <SignIn />,
+    element: (
+      <PageTitle title="Sign In">
+        <S>
+          <SignIn />
+        </S>
+      </PageTitle>
+    ),
+  },
+  {
+    path: "/sign-out",
+    element: (
+      <PageTitle title="Signing Out">
+        <S>
+          <SignOut />
+        </S>
+      </PageTitle>
+    ),
   },
   {
     path: "/forgot-password",
-    element: <ForgotPassword />,
+    element: (
+      <PageTitle title="Forgot Password">
+        <S>
+          <ForgotPassword />
+        </S>
+      </PageTitle>
+    ),
   },
   {
     path: "/change-password",
-    element: <ChangePassword />,
+    element: (
+      <PageTitle title="Change Password">
+        <S>
+          <ChangePassword />
+        </S>
+      </PageTitle>
+    ),
   },
   {
     path: "/verify-code",
-    element: <VerifyPhoneEmail />,
+    element: (
+      <PageTitle title="Verify Code">
+        <S>
+          <VerifyPhoneEmail />
+        </S>
+      </PageTitle>
+    ),
   },
 
   // Protected layout shell for dashboard + loan routes
@@ -106,173 +254,257 @@ const router = createBrowserRouter([
       </PrivateRoute>
     ),
     children: [
-      // Dashboard
       {
         path: "dashboard",
-        element: <DashboardWrapper />,
-      },
-
-      // repayments routes
-      // {
-      //   path: "repayments",
-      //   element: (
-      //     <RepaymentsProvider>
-      //       <Repayments />
-      //     </RepaymentsProvider>
-      //   ),
-      // },
-
-      // {
-      //   path: "repayments/:id",
-      //   element: (
-      //     <RepaymentsProvider>
-      //       <LoanDetailsScreenMobile />
-      //     </RepaymentsProvider>
-      //   ),
-      // },
-      // {
-      //   path: "repayments/repayment-history/:id",
-      //   element: (
-      //     <RepaymentsProvider>
-      //       <RepaymentsHistoryWrapper />
-      //     </RepaymentsProvider>
-      //   ),
-      // },
-      // {
-      //   path: "/repayments/loans/history",
-      //   element: <LoanHistory />,
-      // },
-
-      // disbursed loans routes
-
-       {
-        path: "/loans/disbursed-loans",
         element: (
-          <DisbursedLoansProvider>
-            <DisbursedLoans />
-          </DisbursedLoansProvider>
+          <PageTitle title="Dashboard">
+            <S>
+              <DashboardWrapper />
+            </S>
+          </PageTitle>
         ),
       },
 
+      // disbursed loans routes
+      {
+        path: "/loans/disbursed-loans",
+        element: (
+          <PageTitle title="Disbursed Loans">
+            <DisbursedLoansProvider>
+              <S>
+                <DisbursedLoans />
+              </S>
+            </DisbursedLoansProvider>
+          </PageTitle>
+        ),
+      },
       {
         path: "/loans/disbursed-loans/:id",
         element: (
-          <DisbursedLoansProvider>
-            <LoanDetailsScreenMobile />
-          </DisbursedLoansProvider>
+          <PageTitle title="Loan Details">
+            <DisbursedLoansProvider>
+              <S>
+                <LoanDetailsScreenMobile />
+              </S>
+            </DisbursedLoansProvider>
+          </PageTitle>
         ),
       },
       {
         path: "/loans/repayments/repayment-history/:id",
         element: (
-          <RepaymentsProvider>
-            <RepaymentsHistoryWrapper />
-          </RepaymentsProvider>
+          <PageTitle title="Repayment History">
+            <S>
+              <RepaymentsHistoryWrapper />
+            </S>
+          </PageTitle>
         ),
       },
       {
         path: "/loans/history",
-        element: <LoanHistory />,
+        element: (
+          <PageTitle title="Loan History">
+            <S>
+              <LoanHistory />
+            </S>
+          </PageTitle>
+        ),
       },
 
+      // TEMPORARY PILOT BYPASS:
+      // Redirect identity-verification routes to Step 1 until BVN/phone verification is restored.
+
       // Loan flow
+      // {
+      //   path: "take-a-loan/enter-bvn",
+      //   element: (
+      //     <PageTitle title="Enter BVN">
+      //       <S>
+      //         <EnterBVN />
+      //       </S>
+      //     </PageTitle>
+      //   ),
+      // },
       {
         path: "take-a-loan/enter-bvn",
-        element: <EnterBVN />,
-      },
-      {
-        path: "take-a-loan/verify-phone",
-        element: <VerifyPhoneNumber />,
+        element: (
+          <Navigate to="/take-a-loan/form/loan-amount-purpose" replace />
+        ),
       },
       // {
-      //   path: "/repayments-header",
-      //   element: <RecyclablesRepaymentTable />,
+      //   path: "take-a-loan/verify-phone",
+      //   element: (
+      //     <PageTitle title="Verify Phone">
+      //       <S>
+      //         <VerifyPhoneNumber />
+      //       </S>
+      //     </PageTitle>
+      //   ),
       // },
+      {
+        path: "take-a-loan/verify-phone",
+        element: (
+          <Navigate to="/take-a-loan/form/loan-amount-purpose" replace />
+        ),
+      },
       {
         path: "take-a-loan/form",
         element: (
           <LoanFormProvider>
-            <LoanFlowWrapper />
+            <S>
+              <LoanFlowWrapper />
+            </S>
           </LoanFormProvider>
         ),
         children: [
           {
             path: "loan-amount-purpose",
-            element: <Step1LoanAmount />,
+            element: (
+              <PageTitle title="Loan Amount & Purpose">
+                <S>
+                  <Step1LoanAmount />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "bank-account-confirmation",
-            element: <Step2BankAccount />,
+            element: (
+              <PageTitle title="Bank Account Confirmation">
+                <S>
+                  <Step2BankAccount />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "loan-repayment-method",
-            element: <Step3LoanRepayment />,
+            element: (
+              <PageTitle title="Loan Repayment Method">
+                <S>
+                  <Step3LoanRepayment />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "loan-form-summary",
-            element: <Step4Summary />,
+            element: (
+              <PageTitle title="Loan Summary">
+                <S>
+                  <Step4Summary />
+                </S>
+              </PageTitle>
+            ),
           },
-          // {
-          //   path: "loan-repayment-overview",
-          //   element: <LoanRepaymentOverview />,
-          // },
         ],
       },
       {
-        // path: "take-a-loan/form/loan-repayment-overview",
-        // element: <LoanRepaymentOverview />,
         path: "take-a-loan/loan-repayment-overview",
         element: (
-          <LoanFormProvider>
-            <LoanRepaymentOverview />
-          </LoanFormProvider>
+          <PageTitle title="Loan Repayment Overview">
+            <LoanFormProvider>
+              <S>
+                <LoanRepaymentOverview />
+              </S>
+            </LoanFormProvider>
+          </PageTitle>
         ),
       },
 
-      // credit score routes
+      // credit score
       {
         path: "/credit-score",
-        element: <CreditScore />,
+        element: (
+          <PageTitle title="Credit Score">
+            <S>
+              <CreditScore />
+            </S>
+          </PageTitle>
+        ),
       },
 
-     
+      // settings
       {
         path: "settings",
-        element: <SettingsWrapper></SettingsWrapper>,
+        element: (
+          <S>
+            <SettingsWrapper />
+          </S>
+        ),
         children: [
           {
             path: "identity-verification",
             element: (
-              <UserContextProvider>
-                <IdentityVerification />,
-              </UserContextProvider>
+              <PageTitle title="Identity Verification">
+                <UserContextProvider>
+                  <S>
+                    <IdentityVerification />
+                  </S>
+                </UserContextProvider>
+              </PageTitle>
             ),
           },
           {
             path: "change-password",
-            element: <SettingsChangePassword />,
+            element: (
+              <PageTitle title="Settings - Change Password">
+                <S>
+                  <SettingsChangePassword />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "forgot-password",
-            element: <SettingsForgotPassword />,
+            element: (
+              <PageTitle title="Settings - Forgot Password">
+                <S>
+                  <SettingsForgotPassword />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "verify-phone-email",
-            element: <SettingsVerifyEmailPhone />,
+            element: (
+              <PageTitle title="Settings - Verify Code">
+                <S>
+                  <SettingsVerifyEmailPhone />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "reset-password",
-            element: <PasswordResetForm />,
+            element: (
+              <PageTitle title="Settings - Reset Password">
+                <S>
+                  <PasswordResetForm />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "notifications",
-            element: <Notifications />,
+            element: (
+              <PageTitle title="Notifications">
+                <S>
+                  <Notifications />
+                </S>
+              </PageTitle>
+            ),
           },
           {
             path: "support",
-            element: <Support />,
+            element: (
+              <PageTitle title="Support">
+                <S>
+                  <Support />
+                </S>
+              </PageTitle>
+            ),
           },
-         
         ],
       },
     ],
@@ -291,39 +523,145 @@ const router = createBrowserRouter([
     children: [
       {
         path: "dashboard",
-        element: <AdminDashboard />,
+        element: (
+          <PageTitle title="Admin Dashboard">
+            <S>
+              <AdminDashboard />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "user-management",
-        element: <UserManagement />,
+        element: (
+          <PageTitle title="User Management">
+            <S>
+              <UserManagement />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "admin-management",
-        element: <AdminManagement />,
+        element: (
+          <PageTitle title="Admin Management">
+            <S>
+              <AdminManagement />
+            </S>
+          </PageTitle>
+        ),
+      },
+      {
+        path: "sponsors",
+        element: (
+          <PageTitle title="Sponsors">
+            <S>
+              <Sponsors />
+            </S>
+          </PageTitle>
+        ),
+      },
+      {
+        path: "funds",
+        element: (
+          <PageTitle title="Funds">
+            <S>
+              <Funds />
+            </S>
+          </PageTitle>
+        ),
+      },
+      {
+        path: "funds/:fundId/ledger",
+        element: (
+          <PageTitle title="Fund Ledger">
+            <S>
+              <FundLedger />
+            </S>
+          </PageTitle>
+        ),
+      },
+      {
+        path: "settlements",
+        element: (
+          <PageTitle title="Settlements">
+            <S>
+              <Settlements />
+            </S>
+          </PageTitle>
+        ),
+      },
+      {
+        path: "write-offs",
+        element: (
+          <PageTitle title="Write-offs">
+            <SuperAdminRoute>
+              <S>
+                <WriteOffs />
+              </S>
+            </SuperAdminRoute>
+          </PageTitle>
+        ),
       },
       {
         path: "bvn-verification",
-        element: <BVNVerification />,
+        element: (
+          <PageTitle title="BVN Verification">
+            <S>
+              <BVNVerification />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "nin-verification",
-        element: <NINVerification />,
+        element: (
+          <PageTitle title="NIN Verification">
+            <S>
+              <NINVerification />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "loan-applications",
-        element: <LoanApplications />,
+        element: (
+          <PageTitle title="Loan Applications">
+            <S>
+              <LoanApplications />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "loan-repayment",
-        element: <LoanRepaymentManagement />,
+        element: (
+          <PageTitle title="Loan Repayment Management">
+            <S>
+              <LoanRepaymentManagement />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "add-repayment",
-        element: <AddRepayment />,
+        element: (
+          <PageTitle title="Add Repayment">
+            <S>
+              <AddRepayment />
+            </S>
+          </PageTitle>
+        ),
       },
       {
         path: "analytics",
-        element: <Analytics />,
+        element: (
+          <PageTitle title="Analytics">
+            <S>
+              <Analytics />
+            </S>
+          </PageTitle>
+        ),
       },
     ],
   },

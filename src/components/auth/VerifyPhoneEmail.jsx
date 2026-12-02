@@ -1,14 +1,14 @@
-import arrowTimer from "../../assets/arrow-timer.svg";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useEffect, useState, useRef } from "react";
-import WapfiLogo from "../WapfiLogo";
-import LoadingSpinner from "../LoadingSpinner";
-import BackgroundImage from "../BackgroundImage";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import axios from "../../api/axios";
+import { useNavigate } from "react-router-dom";
+import * as yup from "yup";
+import { requestPasswordReset } from "../../api/authApi";
+import arrowTimer from "../../assets/arrow-timer.svg";
+import BackgroundImage from "../BackgroundImage";
+import LoadingSpinner from "../LoadingSpinner";
+import WapfiLogo from "../WapfiLogo";
 
 function VerifyPhoneEmail() {
   const [fadeIn, setFadeIn] = useState(false);
@@ -19,6 +19,8 @@ function VerifyPhoneEmail() {
   const secondRef = useRef(null);
   const thirdRef = useRef(null);
   const fourthRef = useRef(null);
+  const fifthRef = useRef(null);
+  const sixthRef = useRef(null);
 
   useEffect(() => {
     setFadeIn(true);
@@ -59,6 +61,20 @@ function VerifyPhoneEmail() {
       .test("is-digit", t("verify.errors.invalid_digit"), (value) => {
         return /^\d{1}$/.test(value);
       }),
+
+    fifthDigit: yup
+      .string()
+      .required(t("verify.errors.digit_required"))
+      .test("is-digit", t("verify.errors.invalid_digit"), (value) => {
+        return /^\d{1}$/.test(value);
+      }),
+
+    sixthDigit: yup
+      .string()
+      .required(t("verify.errors.digit_required"))
+      .test("is-digit", t("verify.errors.invalid_digit"), (value) => {
+        return /^\d{1}$/.test(value);
+      }),
   });
 
   const [showFormError, setShowFormError] = useState("");
@@ -94,28 +110,19 @@ function VerifyPhoneEmail() {
       otpCode.firstDigit +
       otpCode.secondDigit +
       otpCode.thirdDigit +
-      otpCode.fourthDigit;
+      otpCode.fourthDigit +
+      otpCode.fifthDigit +
+      otpCode.sixthDigit;
 
     try {
-      const response = await axios.get(`/auth/verify/${code}`);
+      localStorage.setItem("otpCode", code);
+      setShowVerificationSuccess(t("verify.success"));
 
-      if (response.status === 200) {
-        localStorage.setItem("otpCode", code);
-
-        setShowVerificationSuccess(response.data?.message);
-
-        localStorage.removeItem("userIdentifier");
-
-        setTimeout(() => {
-          navigate("/change-password");
-        }, 4000);
-      } else {
-        setShowFormError(response.data?.message);
-      }
-    } catch (error) {
-      console.error("Code verification error:", error);
-      setShowFormError(error.response?.data?.message);
-      // setLoading(false);
+      setTimeout(() => {
+        navigate("/change-password");
+      }, 2000);
+    } catch {
+      setShowFormError(t("verify.error"));
     } finally {
       setLoading(false);
       setTimeout(() => {
@@ -129,9 +136,7 @@ function VerifyPhoneEmail() {
     setResending(true);
     try {
       const identifier = localStorage.getItem("userIdentifier");
-      const response = await axios.post("/auth/request_reset", {
-        identifier,
-      });
+      const response = await requestPasswordReset({ identifier });
       if (response.status === 200) {
         setShowResendSuccess(response.data?.message);
         setSecondsLeft(60);
@@ -169,13 +174,13 @@ function VerifyPhoneEmail() {
 
   return (
     <div
-      className={`w-full max-w-screen flex flex-col lg:flex-row justify-between lg:flex lg:justify-center lg:my-10 2xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
+      className={`w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:px-6 lg:my-10 xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
         fadeIn ? "opacity-100" : "opacity-0"
       }`}
     >
-      <div className="px-3">
+      <div className="px-3 lg:px-0 lg:w-[48%] lg:min-w-0 lg:max-w-[600px]">
         <WapfiLogo />
-        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:gap-[40px] lg:self-center lg:mx-12 xl:mx-14 2xl:ml-32">
+        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:w-full lg:px-4 lg:mx-auto lg:gap-[40px]">
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="w-full flex flex-col gap-1 self-stretch md:text-[18px]"
@@ -218,7 +223,7 @@ function VerifyPhoneEmail() {
               </button>
             </div>
 
-            <div className="w-[263px] flex justify-center items-center gap-3 mx-auto -mt-2.5 text-[rgba(34,34,34,0.50)]">
+            <div className="w-full flex justify-center items-center gap-2 mx-auto -mt-2.5 text-[rgba(34,34,34,0.50)] sm:gap-3">
               <input
                 type="text"
                 maxLength={1}
@@ -254,8 +259,28 @@ function VerifyPhoneEmail() {
                 maxLength={1}
                 {...register("fourthDigit")}
                 ref={mergeRefs(register("fourthDigit").ref, fourthRef)}
-                onChange={(e) => handleInput(e, null, thirdRef)}
-                onKeyDown={(e) => handleInput(e, null, thirdRef)}
+                onChange={(e) => handleInput(e, fifthRef, thirdRef)}
+                onKeyDown={(e) => handleInput(e, fifthRef, thirdRef)}
+                className="text-center w-[50px] h-[50px] border p-3.5 rounded-[8px] border-[rgba(0,0,0,0.15)]"
+              />
+
+              <input
+                type="text"
+                maxLength={1}
+                {...register("fifthDigit")}
+                ref={mergeRefs(register("fifthDigit").ref, fifthRef)}
+                onChange={(e) => handleInput(e, sixthRef, fourthRef)}
+                onKeyDown={(e) => handleInput(e, sixthRef, fourthRef)}
+                className="text-center w-[50px] h-[50px] border p-3.5 rounded-[8px] border-[rgba(0,0,0,0.15)]"
+              />
+
+              <input
+                type="text"
+                maxLength={1}
+                {...register("sixthDigit")}
+                ref={mergeRefs(register("sixthDigit").ref, sixthRef)}
+                onChange={(e) => handleInput(e, null, fifthRef)}
+                onKeyDown={(e) => handleInput(e, null, fifthRef)}
                 className="text-center w-[50px] h-[50px] border p-3.5 rounded-[8px] border-[rgba(0,0,0,0.15)]"
               />
             </div>

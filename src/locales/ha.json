@@ -9,11 +9,14 @@
     "sign_in": "Shiga",
     "invalid_credentials": "Imel ko lambar waya da kalmar sirri ba daidai ba. Da fatan a sake gwadawa.",
     "success": "An shiga cikin nasara!",
+    "success_title": "Barka da dawowa",
+    "success_button": "Ci gaba",
     "dont_have_account": "Ba ku da asusu?",
     "sign_up": "Yi rijista",
     "agree_terms": "Ta hanyar shiga, kuna yarda da",
     "terms_conditions": "Sharuɗɗa & Ka'idoji",
     "privacy_policy": "Manufar Sirri",
+    "session_expired": "Zaman ku ya ƙare. Da fatan za ku sake shiga.",
 
     "placeholders": {
       "email_phone": "Shigar da imel ko lambar waya",
@@ -22,7 +25,7 @@
 
     "errors": {
       "email_or_phone_required": "Da fatan za a shigar da imel ko lambar waya",
-      "invalid_email_or_phone": "Imel ko lambar waya bai dace ba",
+      "invalid_email_or_phone": "Da fatan za a shigar da imel mai inganci ko lambar wayar Najeriya.",
       "password_required": "Da fatan za a shigar da kalmar sirri",
       "password_min": "Kalmar sirri dole ta kasance aƙalla haruffa 8"
     }
@@ -42,12 +45,14 @@
     "terms_conditions": "Sharuɗɗa & Ka'idoji",
     "privacy_policy": "Manufar Sirri",
     "success": "An ƙirƙiri asusun cikin nasara!",
+    "success_title": "An ƙirƙiri asusu",
+    "success_button": "Ci gaba zuwa shiga",
     "error": "An riga an yi rijista da wannan imel ko lambar waya. Da fatan a shiga ko amfani da wani daban.",
     "errors": {
       "full_name_required": "Da fatan a shigar da cikakken suna",
       "full_name_invalid": "Cikakken suna bai dace ba",
       "email_or_phone_required": "Da fatan za a shigar da imel ko lambar waya",
-      "invalid_email_or_phone": "Imel ko lambar waya bai dace ba",
+      "invalid_email_or_phone": "Da fatan za a shigar da imel mai inganci ko lambar wayar Najeriya.",
       "password_required": "Da fatan za a shigar da kalmar sirri",
       "password_min": "Kalmar sirri dole ta kasance aƙalla haruffa 8",
       "passwords_do_not_match": "Kalmar sirri da aka tabbatar ba su dace ba. Don Allah a sake gwadawa."
@@ -61,7 +66,7 @@
   },
   "change_password": {
     "title": "Canza Kalmar Sirri",
-    "subtext": "Shigar da kalmar sirri ta yanzu kuma saita sabuwa don kiyaye asusunka lafiya",
+    "subtext": "Saita sabuwar kalmar sirri domin sake samun damar shiga asusunka.",
     "success": "An canza kalmar sirri cikin nasara!",
     "general_error": "Da fatan a cika duka filayen daidai don sabunta kalmar sirri.",
     "new": "Sabuwar Kalmar Sirri",
@@ -78,14 +83,14 @@
   },
   "forgot_password": {
     "title": "Ka manta kalmar sirri?",
-    "subtext": "Za mu aiko maka da lamba guda huɗu zuwa imel ko lambar wayarka domin tantance kai da kuma taimaka maka ka saita sabuwar kalmar sirri.",
+    "subtext": "Za mu aiko maka da lamba mai lambobi shida zuwa imel ko lambar wayarka domin tantance kai da taimaka maka saita sabuwar kalmar sirri.",
     "error": "Ba za mu iya aika lamban ba. Da fatan a tabbatar da cewa imel ko lambar waya ya dace.",
     "success": "An aika da lambobin tabbatarwa cikin nasara!",
     "email_or_phone": "Imel ko Lambar waya",
     "continue": "Ci gaba",
     "errors": {
       "email_or_phone_required": "Da fatan za a shigar da imel ko lambar waya",
-      "invalid_email_or_phone": "Imel ko lambar waya bai dace ba"
+      "invalid_email_or_phone": "Da fatan za a shigar da imel mai inganci ko lambar wayar Najeriya."
     },
     "placeholders": {
       "email_phone": "Shigar da imel ko lambar waya"
@@ -93,7 +98,7 @@
   },
   "verify": {
     "title": "Tabbatar da Imel ko Lambar Waya",
-    "subtext": "Da fatan za a shigar da lambobi huɗu da aka aiko zuwa imel ko lambar wayarka.",
+    "subtext": "Da fatan za a shigar da lamba mai lambobi shida da aka aika zuwa imel ko lambar wayarka.",
     "error": "Lambobin da ka shigar ba daidai bane. Da fatan a sake gwadawa.",
     "success": "An tabbatar da lambar cikin nasara!",
     "continue": "Ci gaba",
@@ -118,7 +123,8 @@
     "settings": "Saituna",
     "logout": "Fita",
     "logoutError": "Fita bai yi nasara ba. Don Allah a sake gwadawa.",
-    "logoutSuccess": "An yi nasarar fita!"
+    "logoutSuccess": "An yi nasarar fita!",
+    "logoutPartial": "An fitar da ku daga wannan na'ura, amma ba a iya rufe zaman uwar garken ba."
   },
   "mobile_menu": {
     "dashboard": "Allon Kulawa",
@@ -249,9 +255,38 @@
     "dueBy": "Ranar Karewa: — (Babu lamuni mai aiki)"
   },
   "dashboard": {
+    "rejectedLoan": {
+      "title": "Ba a amince da neman rancen ba",
+      "application": "Neman rance {{id}}",
+      "reason": "Dalili",
+      "apply": "Fara sabon neman rance",
+      "dismiss": "Rufe"
+    },
     "title": "Allon Bayani",
     "outstandingLoanBalance": "Adadin Bashin da Babu Biya",
-    "repaymentHistory": "Tarihin Biyan Kuɗi"
+    "repaymentHistory": "Tarihin Biyan Kuɗi",
+    "pendingLoan": {
+      "pendingBadge": "Ana jiran amincewa",
+      "pendingTitle": "An tura aikace-aikacen lamuni",
+      "pendingBody": "Aikace-aikacenka yana jiran amincewar admin. Za mu sabunta wannan shafi idan an amince da lamunin.",
+      "pendingButton": "Duba matsayi",
+      "approvedBadge": "An amince",
+      "approvedTitle": "An amince da lamuninka",
+      "approvedBody": "An amince da lamuninka. Za a fara aikin tura kuɗi daga bangaren admin, kuma za mu sabunta wannan shafi yayin da tura kuɗin ke ci gaba.",
+      "approvedButton": "Duba matsayi",
+      "processingBadge": "Ana sarrafawa",
+      "processingTitle": "Ana sarrafa tura kuɗin lamuni",
+      "processingBody": "Ana sarrafa tura kuɗin zuwa asusun bankinka. Za mu sabunta wannan shafi idan tura kuɗin ya kammala.",
+      "processingButton": "Duba matsayi",
+      "successfulBadge": "An tura kuɗi",
+      "successfulTitle": "An tura kuɗin lamuninka",
+      "successfulBody": "Kuɗin ya isa asusun bankinka. Za ka iya duba lamunin da ke aiki daga dashboard.",
+      "successfulButton": "Duba dashboard",
+      "failedBadge": "Ya gaza",
+      "failedTitle": "Tura kuɗin ya gaza",
+      "failedBody": "Kuɗin bai isa asusun bankinka ba. Don Allah tuntuɓi tallafi ko ka jira ƙungiyar ta sake gwada tura kuɗin.",
+      "failedButton": "Gyara tura kuɗi"
+    }
   },
 
   "newUserRepayments": {
@@ -278,7 +313,7 @@
     "amount": "Adadin Kuɗi",
     "repaymentProgress": "Ci gaban Biyan Kuɗi",
     "repaymentHistory": "Tarihin Biyan Kuɗi",
-    "term": "Tsarin Biyan Kuɗi",
+    "term": "Lokaci",
     "startDate": "Ranar Fara",
     "dueDate": "Ranar Ƙarshe",
     "loanPurpose": "Manufar Lamuni:"
@@ -299,8 +334,8 @@
   },
   "verifyPhone": {
     "title": "Tabbatar da Lambar Wayarka",
-    "subtext": "Mun samo lambar waya da aka danganta da BVN ɗinka. Shigar da lambar sirri mai ƙafa huɗu da aka aiko zuwa wayarka don kammala tantancewa da ci gaba da neman rance.",
-    "error": "Lambar da ka shigar ba daidai ba ce. Duba sosai sannan ka shigar da lambar lambobi 4 da aka aiko maka ta wayarka.",
+    "subtext": "Mun samo lambar waya da aka danganta da BVN ɗinka. Shigar da lambar sirri mai lambobi 6 da aka aiko zuwa wayarka don kammala tantancewa da ci gaba da neman rance.",
+    "error": "Lambar da ka shigar ba daidai ba ce. Duba sosai sannan ka shigar da lambar lambobi 6 da aka aiko maka ta wayarka.",
     "success": "An tabbatar da lambar waya cikin nasara!",
     "resend_success": "An sake aiko da sabon lambar tantancewa zuwa wayarka.",
     "continue": "Ci gaba",
@@ -321,15 +356,25 @@
     }
   },
   "loanStep1": {
+    "wapanIdLabel": "Lambar memba ta WAPAN",
+    "wapanIdRequired": "Shigar da lambar memba ta WAPAN.",
+    "membershipLocked": "Ba za a iya sauya kungiyar da aka zaba a aikace-aikacen da aka riga aka tura ba.",
     "title": "Nawa kake son aro?",
     "placeholder": "Shigar da adadin da kake son aro",
     "limitNote": "Iyakar adadin da zaka iya aro shine ₦{{limit}}",
+    "borrowingLimitLoading": "Ana loda iyakar rancenku...",
     "purposeLabel": "Me zaka yi da rancen?",
     "purposePlaceholder": "Zaɓi dalilin rance",
     "otherPurposeLabel": "Sauran",
     "otherPurposePlaceholder": "Shigar da dalili",
-    "membershipLabel": "Kana memba na WAPAN?",
+    "membershipLabel": "Kana memba na wata ƙungiya?",
     "membershipPlaceholder": "Zaɓi Zaɓi",
+    "associationOptions": {
+      "WAPAN": "WAPAN",
+      "ASWOL": "ASWOL",
+      "RAN": "RAN",
+      "NONE": "Babu"
+    },
     "options": {
       "yes": "Eh",
       "no": "A'a",
@@ -348,10 +393,17 @@
       "loanAmountMax": "Mafi girman adadin rance shine ₦{{limit}}",
       "loanPurposeRequired": "Da fatan za a zaɓi dalilin rance.",
       "membershipRequired": "Da fatan za a nuna matsayin membobinku.",
-      "otherPurposeRequired": "Da fatan za a shigar da dalilin da ya sa ka zabi 'Sauran'."
+      "otherPurposeRequired": "Da fatan za a shigar da dalilin da ya sa ka zabi 'Sauran'.",
+      "borrowingLimitFetch": "Ba a iya loda iyakar rancenku ba. Don Allah a sake gwadawa."
     }
   },
   "loanStep2": {
+    "banksLoading": "Ana loda bankuna...",
+    "banksError": "Ba mu iya loda bankuna ba. Da fatan a sake gwadawa.",
+    "banksEmpty": "Babu bankuna a yanzu. Da fatan a sake gwadawa daga baya.",
+    "retryBanks": "Sake gwadawa",
+    "searchBanks": "Nemo banki da suna ko lamba",
+    "noMatchingBanks": "Ba a sami bankin da ya dace ba.",
     "errorForm": "Shigarwar ba daidai ba ce. Don Allah a sake gwadawa.",
     "accountNameLabel": "Sunan Asusun Banki",
     "accountNumberLabel": "Lambar Asusun Banki",
@@ -363,7 +415,8 @@
     "errors": {
       "accountNumberRequired": "Da fatan za a shigar da lambar asusu.",
       "accountNumberInvalid": "Lambar asusu dole ta kasance lambobi 10.",
-      "bankNameRequired": "Da fatan za a shigar da sunan banki."
+      "bankNameRequired": "Da fatan za a shigar da sunan banki.",
+      "bankSelectionRequired": "Da fatan a zaɓi banki daga jerin bankunan yanzu."
     }
   },
   "loanStep3": {
@@ -381,17 +434,16 @@
     "no": "A'a",
     "locationLabel": "Wuri",
     "selectOption": "Zaɓi zaɓi",
-    "locations": {
-      "Gwagwalada": "Gwagwalada",
-      "Kubwa": "Kubwa",
-      "Maitama": "Maitama"
+    "locationGroups": {
+      "abuja": "Abuja",
+      "lagos": "Lagos"
     },
+    "noLagosLocations": "Babu wuraren ajiya a Lagos tukuna.",
     "repaymentScheduleLabel": "Zaɓi tsarin biyan kuɗin da kake so",
     "repaymentScheduleOptions": {
-      "14": "Kwana 14",
-      "21": "Kwana 21"
+      "14 days": "Kwanaki 14",
+      "21 days": "Kwanaki 21"
     },
-    "days": "kwana",
     "errors": {
       "repaymentMethodRequired": "Da fatan zaɓi hanyar biyan kuɗi.",
       "knowDropOffRequired": "Da fatan ka nuna idan ka san inda zaka biya.",
@@ -401,11 +453,12 @@
     }
   },
   "loanStep4": {
+    "submissionSaved": "An adana neman rancenka.",
     "errorForm": "Wani abu ya faru. Don Allah a sake gwadawa.",
     "loanAmountPurposeLabel": "Adadin Bashi & Manufa",
     "howMuchToBorrowLabel": "Nawa kake son karɓa a matsayin bashi?",
     "loanPurposeLabel": "Me kake buƙatar bashin domin yi?",
-    "wapanMemberLabel": "Kai memba ne na WAPAN?",
+    "associationMembershipLabel": "Ƙungiyar da kake ciki",
     "otherPurposeLabel": "Sauran (Don Allah a bayyana)",
 
     "bankConfirmationLabel": "Tabbatar da Asusun Banki",
@@ -419,27 +472,82 @@
     "repaymentLocationLabel": "Wuri",
 
     "editButton": "Gyara",
-    "continueButton": "Ci gaba",
-
-    "yes": "Eh",
-    "no": "A'a"
-  },
-  "loanRepaymentOverview": {
-    "title": "Sharuɗɗan Lamuni & Bayanin Biyan Kuɗi",
-    "howMuchToBorrow": "Nawa kake son karɓa aro?",
-    "loanTerm": "Tsarin Biyan Kuɗi",
-    "days": "kwana",
-    "monthlyRepayment": "Biyan Kullum (Robobi)",
-    "totalPlastics": "Jimlar Robobi da Za a Biya",
-    "disbursementTo": "An Tura Zuwa",
-    "confirmationNotice": "Ta hanyar shigar da kalmar sirri, kana tabbatar da amincewa da sharuɗɗan lamuni kuma kana ba da izinin a tura kuɗin zuwa asusun bankin da aka zaɓa.",
-    "formError": "Kalmar sirri ba daidai ba ce. Don Allah a sake gwadawa.",
-    "formSuccess": "An tabbatar da rancen kuma an tura shi cikin nasara.",
+    "continueButton": "Tura Aikace-aikace",
+    "passwordNotice": "Shigar da kalmar sirrinka domin tura wannan aikace-aikacen ga admin.",
     "passwordLabel": "Kalmar sirri",
     "passwordPlaceholder": "Shigar da kalmar sirri",
     "passwordRequired": "Don Allah a shigar da kalmar sirri.",
     "passwordMin": "Kalmar sirri dole ta kasance aƙalla haruffa 8.",
-    "button": "Tabbatar kuma Karɓi Lamuni"
+
+    "yes": "Eh",
+    "no": "A'a"
+  },
+  "bankCorrection": {
+    "title": "Gyara bayanan banki",
+    "nameRequired": "Da fatan a shigar da sunan asusu.",
+    "save": "Adana bayanan banki",
+    "saving": "Ana adanawa...",
+    "cancel": "Soke gyare-gyare",
+    "saved": "An sabunta bayanan banki.",
+    "saveError": "Ba a iya sabunta bayanan banki ba. Da fatan a sake gwadawa.",
+    "unavailable": "Ba za a iya sake canza bayanan banki na wannan rance ba.",
+    "refreshError": "An adana gyare-gyarenka, amma ba a iya loda sabbin bayanan rancen ba. Da fatan a sake lodawa."
+  },
+  "loanRepaymentOverview": {
+    "title": "Sharuɗɗan Lamuni & Bayanin Biyan Kuɗi",
+    "howMuchToBorrow": "Nawa kake son karɓa aro?",
+    "loanTerm": "Lokacin Biyan Lamuni",
+    "oneMonth": "wata",
+    "months": "watanni",
+    "monthlyRepayment": "Biyan Kullum (Robobi)",
+    "totalPlastics": "Jimlar Robobi da Za a Biya",
+    "disbursementTo": "An Tura Zuwa",
+    "backToDashboardButton": "Koma dashboard",
+    "cancelButton": "Soke Aikace-aikacen Lamuni",
+    "cancelApprovedButton": "Soke Lamunin da Aka Amince",
+    "cancelModalTitle": "Soke Aikace-aikacen Lamuni?",
+    "cancelModalBody": "Kana da tabbacin kana son soke wannan aikace-aikacen lamuni? Wannan zai soke aikace-aikacen da ke jiran amincewa.",
+    "cancelApprovedModalTitle": "Soke Lamunin da Aka Amince?",
+    "cancelApprovedModalBody": "Kana da tabbacin kana son soke wannan lamunin da aka amince? Wannan zai dakatar da fitar da kuɗin kafin ka karɓi lamunin.",
+    "cancelModalNo": "Bar aikace-aikacen",
+    "cancelModalYes": "Soke aikace-aikacen",
+    "cancelApprovedModalYes": "Soke lamunin da aka amince",
+    "cancelSuccess": "An soke aikace-aikacen lamuni cikin nasara.",
+    "cancelError": "Ba a iya soke aikace-aikacen lamuni ba. Don Allah a sake gwadawa.",
+    "cancelMissingLoan": "Ba a sami aikace-aikacen lamuni da ke jiran amincewa ba.",
+    "pendingBadge": "Ana jiran amincewa",
+    "pendingTitle": "Ana duba aikace-aikacen lamuninka",
+    "pendingBody": "An tura aikace-aikacenka kuma yana jiran amincewar admin. Za mu sabunta dashboard ɗinka idan an yanke shawara.",
+    "pendingDashboardButton": "Je zuwa dashboard",
+    "approvedBadge": "An amince",
+    "approvedTitle": "An amince da lamuninka",
+    "approvedBody": "An amince da lamuninka. Za a gudanar da tura kuɗin daga tsarin amincewar admin, kuma wannan shafi zai sabunta yayin da tura kuɗin ke ci gaba.",
+    "processingBadge": "Ana sarrafawa",
+    "processingTitle": "Ana sarrafa tura kuɗin lamuni",
+    "processingBody": "Ana sarrafa tura kuɗin zuwa asusun bankinka. Za ka iya komawa dashboard yayin da muke kammala tura kuɗin.",
+    "successfulBadge": "An tura kuɗi",
+    "successfulTitle": "An tura kuɗin lamuninka",
+    "successfulBody": "Kuɗin ya isa asusun bankinka. Za ka iya komawa dashboard domin duba lamunin da ke aiki.",
+    "failedBadge": "Ya gaza",
+    "failedTitle": "Tura kuɗin ya gaza",
+    "failedBody": "Kuɗin bai isa asusun bankinka ba. Don Allah tuntuɓi tallafi ko ka jira ƙungiyar ta sake gwada tura kuɗin.",
+    "bankAccountLabel": "Lambar Asusun Banki",
+    "bankAccountPlaceholder": "Shigar da lambar asusu mai lambobi 10",
+    "bankNameLabel": "Banki",
+    "bankNamePlaceholder": "Zaɓi banki",
+    "bankAccountRequired": "Ana buƙatar lambar asusun banki.",
+    "bankAccountInvalid": "Lambar asusun banki dole ta kasance lambobi 10.",
+    "bankNameRequired": "Don Allah zaɓi banki.",
+    "bankUpdateToggleButton": "Sabunta Bayanan Banki",
+    "bankUpdateButton": "Ajiye Bayanan Banki",
+    "bankUpdateCancelButton": "Soke",
+    "bankUpdateSuccess": "An sabunta bayanan banki cikin nasara.",
+    "bankUpdateError": "Ba a iya sabunta bayanan banki ba. Don Allah a sake gwadawa.",
+    "statusUnavailableTitle": "An sabunta matsayin aikace-aikacen lamuni",
+    "statusUnavailableBody": "Wannan aikace-aikacen lamuni yana da matsayin {{status}}. Don Allah koma dashboard domin ganin sabon bayani.",
+    "noPendingTitle": "Babu neman aro da ke jiran kammalawa",
+    "noPendingBody": "Ba ka da neman aro da ke jiran dubawa.",
+    "noPendingButton": "Koma dashboard"
   },
   "loanApprovalModal": {
     "title": "An Amince da Lamuni Kuma An Tura Shi!",
@@ -451,7 +559,9 @@
     "title": "Soke Aikace-aikacen?",
     "body": "Ka tabbata kana son sokewa? Duk bayanan da ka shigar za su bace.",
     "noButton": "A'a, koma baya",
-    "yesButton": "Eh, soke"
+    "yesButton": "Eh, share fom",
+    "cancelSuccess": "An soke aikace-aikacen rancen cikin nasara.",
+    "cancelError": "Ba a iya soke aikace-aikacen rancen ba. Don Allah a sake gwadawa."
   },
   "repaymentsHistoryWrapper": {
     "noRepaymentData": "Ba a sami bayanan biyan bashin wannan aron ba."
@@ -529,6 +639,7 @@
       "dobWarning": "Da fatan za a shigar da ranar haihuwa daidai, ba za ka iya canza ta ba daga baya.",
       "country": "Ƙasa",
       "selectCountry": "Zaɓi ƙasa",
+      "countryLocked": "A yanzu an kulle kasa zuwa Najeriya.",
       "state": "Jihar",
       "selectState": "Zaɓi Jihar",
       "street": "Titi",
@@ -586,13 +697,13 @@
     "success": "An aiko da lambar sauya kalmar sirri zuwa imel ko wayarka.",
     "errors": {
       "email_or_phone_required": "Dole ne a shigar da imel ko lambar waya.",
-      "invalid_email_or_phone": "Da fatan za a shigar da imel mai inganci ko lambar waya guda 11."
+      "invalid_email_or_phone": "Da fatan za a shigar da imel mai inganci ko lambar wayar Najeriya."
     }
   },
 
   "settingsVerify": {
     "title": "Tabbatar da Imel ko Lambar Wayarka",
-    "subtext": "Mun aiko lambar lambobi 4 zuwa imel ko wayarka. Da fatan za a shigar da ita don tabbatar da asusunka.",
+    "subtext": "Mun aika maka da lamba mai lambobi shida zuwa imel ko lambar wayarka. Da fatan za a shigar da ita a ƙasa domin tabbatar da asusunka.",
     "continue": "Ci gaba",
     "resend": "Aiko lamba karo na biyu",
     "resend_in": "Aiko lamba a cikin",
@@ -746,5 +857,10 @@
     "previous": "Baya",
     "next": "Gaba",
     "perPage": "A shafi daya"
+  },
+  "app_error": {
+    "title": "Wani abu ya faru",
+    "message": "Aikace-aikacen na bukatar sabuntawa domin loda sabon sigar.",
+    "refresh": "Sabunta"
   }
 }

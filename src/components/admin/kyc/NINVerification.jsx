@@ -1,18 +1,13 @@
-
-
 import { useEffect, useState } from "react";
-import UserDetailsModal from "../modals/UserDetailsModal";
-import UserAvatar from "../../common/UserAvatar";
-import {
-  getVerifications,
-  processIdentityVerification,
-} from "../../../api/adminApi";
-import unverifiedIcon from "../../../assets/unverified icon.svg";
-import verifiedIcon from "../../../assets/verified icon.svg";
-import calendarIcon from "../../../assets/calendar icon.svg";
-import chevronDown from "../../../assets/chevron-down.svg";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { getVerifications } from "../../../api/adminApi";
+import calendarIcon from "../../../assets/calendar icon.svg";
+import chevronDown from "../../../assets/chevron-down.svg";
+import unverifiedIcon from "../../../assets/unverified icon.svg";
+import verifiedIcon from "../../../assets/verified icon.svg";
+import UserAvatar from "../../common/UserAvatar";
+import UserDetailsModal from "../modals/UserDetailsModal";
 
 function formatDateText(date) {
   if (!date) return "";
@@ -34,7 +29,6 @@ function NINVerification() {
   const [ninData, setNinData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [actionLoading, setActionLoading] = useState(null);
 
   // pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -42,7 +36,17 @@ function NINVerification() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalVerifications, setTotalVerifications] = useState(0);
   const [showPerPageDropdown, setShowPerPageDropdown] = useState(false);
-  const perPageOptions = [10, 20, 30, 40, 50];
+  const perPageOptions = [5, 10, 25, 50];
+
+  const handleUserClick = (user) => {
+    setSelectedUser(user);
+    setShowUserModal(true);
+  };
+
+  const handleCloseUserModal = () => {
+    setShowUserModal(false);
+    setSelectedUser(null);
+  };
 
   // debounce
   useEffect(() => {
@@ -64,7 +68,7 @@ function NINVerification() {
         if (startDate) {
           const d = startDate;
           params.start_date = `${d.getFullYear()}-${String(
-            d.getMonth() + 1
+            d.getMonth() + 1,
           ).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         }
         const res = await getVerifications(params);
@@ -80,44 +84,6 @@ function NINVerification() {
     fetchNINs();
   }, [debouncedSearchTerm, startDate, currentPage, itemsPerPage]);
 
-  const handleUserClick = (user) => {
-    setSelectedUser(user);
-    setShowUserModal(true);
-  };
-
-  const handleCloseUserModal = () => {
-    setShowUserModal(false);
-    setSelectedUser(null);
-  };
-
-  const handleVerify = async (userId) => {
-    setActionLoading(userId);
-    try {
-      await processIdentityVerification(userId, "VERIFY", "NIN");
-      setNinData((prev) =>
-        prev.map((u) => (u._id === userId ? { ...u, status: "verified" } : u))
-      );
-    } catch (err) {
-      alert("Failed to verify user");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleReject = async (userId) => {
-    setActionLoading(userId);
-    try {
-      await processIdentityVerification(userId, "REJECT", "NIN");
-      setNinData((prev) =>
-        prev.map((u) => (u._id === userId ? { ...u, status: "rejected" } : u))
-      );
-    } catch (err) {
-      alert("Failed to reject user");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
   // pagination handlers
   const handlePreviousPage = () => setCurrentPage((p) => Math.max(p - 1, 1));
   const handleNextPage = () =>
@@ -127,10 +93,6 @@ function NINVerification() {
     setCurrentPage(1);
     setShowPerPageDropdown(false);
   };
-
-  // showing X–Y
-  const startCount = (currentPage - 1) * itemsPerPage + 1;
-  const endCount = Math.min(currentPage * itemsPerPage, totalVerifications);
 
   if (loading)
     return <div className="p-6 text-center">Loading NIN verifications...</div>;
@@ -241,30 +203,30 @@ function NINVerification() {
 
       {/* Table */}
       <div className="bg-white rounded-lg shadow">
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto md:overflow-visible">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Phone
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
                   NIN
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Action
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Action
+                <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider md:hidden">
+                  Status
                 </th>
               </tr>
             </thead>
@@ -272,7 +234,7 @@ function NINVerification() {
               {ninData.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={5}
                     className="px-6 py-4 text-center text-gray-500"
                   >
                     No NIN verifications found.
@@ -281,7 +243,7 @@ function NINVerification() {
               ) : (
                 ninData.map((user) => (
                   <tr key={user._id || user.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-3 py-4 sm:px-6">
                       <div className="flex items-center">
                         <UserAvatar user={user} />
                         <div className="ml-3">
@@ -294,13 +256,13 @@ function NINVerification() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {user.phone}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 sm:px-6">
                       {user.nin || user.identity_value}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="hidden md:table-cell px-6 py-4">
                       {user.nin_verified === true ? (
                         <div className="inline-flex gap-1 items-center py-[2px] px-1.5 rounded-[6px] text-[#16A34A] text-xs border border-[#D3F3DF] bg-[#F2FDF5] w-max min-w-0">
                           <img src={verifiedIcon} alt="verified icon" />
@@ -314,41 +276,33 @@ function NINVerification() {
                       )}
                     </td>
 
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(user.created_at).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
                       })}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      {user.status === "unverified" ? (
-                        <button
-                          onClick={() => handleVerify(user._id)}
-                          className="text-yellow-600 hover:text-yellow-900"
-                          disabled={actionLoading === user._id}
-                        >
-                          {actionLoading === user._id
-                            ? "Verifying..."
-                            : "Verify"}
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleUserClick(user)}
-                          className="text-yellow-600 hover:text-yellow-900"
-                        >
-                          View
-                        </button>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <button
-                        onClick={() => handleReject(user._id)}
-                        className="text-red-600 hover:text-red-900"
-                        disabled={actionLoading === user._id}
+                        onClick={() => handleUserClick(user)}
+                        className="text-yellow-600 hover:text-yellow-900"
                       >
-                        {actionLoading === user._id ? "Rejecting..." : "Reject"}
+                        View
                       </button>
+                    </td>
+                    <td className="px-3 py-4 md:hidden">
+                      {user.nin_verified === true ? (
+                        <div className="inline-flex gap-1 items-center py-[2px] px-1.5 rounded-[6px] text-[#16A34A] text-xs border border-[#D3F3DF] bg-[#F2FDF5] w-max min-w-0">
+                          <img src={verifiedIcon} alt="verified icon" />
+                          <span>Verified</span>
+                        </div>
+                      ) : (
+                        <div className="inline-flex gap-1 items-center py-[2px] px-1.5 rounded-[6px] text-[#EF4444] text-xs border border-[rgba(239,68,68,0.15)] bg-[rgba(239,68,68,0.08)] w-max min-w-0">
+                          <img src={unverifiedIcon} alt="unverified icon" />
+                          <span>Unverified</span>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -368,10 +322,6 @@ function NINVerification() {
           >
             Previous
           </button>
-
-          <span className="text-sm text-gray-600">
-            Showing {startCount}-{endCount} of {totalVerifications}
-          </span>
 
           <div className="relative">
             <div
@@ -408,8 +358,6 @@ function NINVerification() {
           </button>
         </div>
       )}
-
-      {/* User Details Modal */}
       {showUserModal && selectedUser && (
         <UserDetailsModal user={selectedUser} onClose={handleCloseUserModal} />
       )}

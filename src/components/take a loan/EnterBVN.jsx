@@ -1,13 +1,13 @@
-import { useState, useEffect } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import * as yup from "yup";
 import { useTranslation } from "react-i18next";
-import LoadingSpinner from "../LoadingSpinner";
 import { useNavigate } from "react-router-dom";
+import * as yup from "yup";
 import { verifyIdentity } from "../../api/apiData";
-import { use_UserData } from "../../context/UserContext";
 import { useNotifications } from "../../context/NotificationContext";
+import { use_UserData } from "../../context/UserContext";
+import LoadingSpinner from "../LoadingSpinner";
 
 export default function EnterBVN() {
   const navigate = useNavigate();
@@ -19,11 +19,17 @@ export default function EnterBVN() {
   const [showSuccessMessage, setShowSuccessMessage] = useState("");
   const { refreshNotificationsCount } = useNotifications();
 
-  const { refreshUserData } = use_UserData();
+  const { refreshUserData, userData } = use_UserData();
 
   useEffect(() => {
     setFadeIn(true);
   }, []);
+
+  useEffect(() => {
+    if (userData?.bvn_verified && !userData?.phone_verified) {
+      navigate("/take-a-loan/verify-phone");
+    }
+  }, [userData?.bvn_verified, userData?.phone_verified, navigate]);
 
   const schema = yup.object({
     bvn: yup
@@ -45,12 +51,11 @@ export default function EnterBVN() {
     try {
       const response = await verifyIdentity("bvn", data.bvn);
       if (response.status === 200) {
-        console.log("BVN Verification Success: ", response);
         reset();
         // refresh user data to make sure we get the latest data
         await refreshUserData();
         setShowSuccessMessage(response.data?.message);
-
+        setLoading(false);
         await refreshNotificationsCount();
 
         setTimeout(() => {
@@ -61,6 +66,13 @@ export default function EnterBVN() {
       }
     } catch (error) {
       setFormError(error.response?.data?.message);
+      const freshUserData = await refreshUserData();
+
+      if (freshUserData?.bvn_verified && !freshUserData?.phone_verified) {
+        setTimeout(() => {
+          navigate("/take-a-loan/verify-phone");
+        }, 2500);
+      }
     } finally {
       setLoading(false);
       setTimeout(() => {
@@ -102,9 +114,11 @@ export default function EnterBVN() {
           )}
 
           <button
-            disabled={loading}
+            disabled={loading || Boolean(showSuccessMessage)}
             className={`text-center w-full py-3 px-2.5 gap-2.5 rounded-[50px] text-[#FFF] font-medium bg-[#439182] mt-10 hover:opacity-80 transition-opacity duration-300 ${
-              loading ? "duration-300 cursor-not-allowed" : "cursor-pointer"
+              loading || showSuccessMessage
+                ? "duration-300 cursor-not-allowed"
+                : "cursor-pointer"
             }`}
           >
             {loading ? <LoadingSpinner /> : t("bvn.cta")}

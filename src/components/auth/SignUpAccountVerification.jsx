@@ -1,28 +1,35 @@
-
-
-import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useState, useEffect } from "react";
-import WapfiLogo from "../WapfiLogo";
-import LoadingSpinner from "../LoadingSpinner";
-import BackgroundImage from "../BackgroundImage";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import axios from "../../api/axios";
+import { Link, useNavigate } from "react-router-dom";
+import * as yup from "yup";
+import { signUp } from "../../api/authApi";
+import BackgroundImage from "../BackgroundImage";
+import LoadingSpinner from "../LoadingSpinner";
+import WapfiLogo from "../WapfiLogo";
+import AuthSuccessModal from "./AuthSuccessModal";
 
 function SignUpAccountVerification() {
   const [fadeIn, setFadeIn] = useState(false);
   const [loading, setLoading] = useState(false);
+  const successTimerRef = useRef(null);
 
   const [showFormError, setShowFormError] = useState("");
-  const [showSuccessMessage, setShowSuccessMessage] = useState("");
+  const [successModal, setSuccessModal] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     setFadeIn(true);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+    };
   }, []);
 
   const { t } = useTranslation();
@@ -34,7 +41,7 @@ function SignUpAccountVerification() {
       .string()
       .required(t("sign_up.errors.full_name_required"))
       .transform((value) =>
-        value?.replace(/[\u{1F600}-\u{1F6FF}]/gu, "").trim()
+        value?.replace(/[\u{1F600}-\u{1F6FF}]/gu, "").trim(),
       )
       .test("is-fullName", t("sign_up.errors.full_name_invalid"), (value) => {
         return /^[a-zA-Z]+(?:[' -][a-zA-Z]+)+$/.test(value);
@@ -45,7 +52,7 @@ function SignUpAccountVerification() {
         value
           ?.replace(/[\u{1F600}-\u{1F6FF}]/gu, "")
           .trim()
-          .toLowerCase()
+          .toLowerCase(),
       )
       .required(t("sign_up.errors.email_or_phone_required"))
       .test(
@@ -53,9 +60,10 @@ function SignUpAccountVerification() {
         t("sign_up.errors.invalid_email_or_phone"),
         (value) => {
           return (
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^\d{11}$/.test(value)
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
+            /^0(?:70|80|81|90|91)\d{8}$/.test(value)
           );
-        }
+        },
       ),
     password: yup
       .string()
@@ -67,7 +75,7 @@ function SignUpAccountVerification() {
       .min(8, t("sign_up.errors.password_min"))
       .oneOf(
         [yup.ref("password"), null],
-        t("sign_up.errors.passwords_do_not_match")
+        t("sign_up.errors.passwords_do_not_match"),
       ),
   });
 
@@ -75,33 +83,43 @@ function SignUpAccountVerification() {
     register,
     handleSubmit,
     reset,
+    watch,
+    trigger,
     // setValue,
     formState: { errors },
   } = useForm({ mode: "onChange", resolver: yupResolver(schema) });
 
+  const password = watch("password");
+  const confirmedPassword = watch("confirmedPassword");
+
+  useEffect(() => {
+    if (confirmedPassword) {
+      trigger("confirmedPassword");
+    }
+  }, [password, confirmedPassword, trigger]);
 
   const onSubmit = async (signUpData) => {
     setLoading(true);
 
     try {
-      const response = await axios.post("/auth/sign_up", {
+      const response = await signUp({
         full_name: signUpData.fullName,
         identifier: signUpData.emailPhone,
         password: signUpData.password,
-        // confirmedPassword: signUpData.confirmedPassword,
       });
 
       if (response.status === 200) {
-        console.log("Sign up success:", response.data);
-
-        setShowSuccessMessage(response.data?.message);
+        setSuccessModal({
+          message: response.data?.message || t("sign_up.success"),
+        });
 
         // reset form
         reset();
 
-        setTimeout(() => {
+        successTimerRef.current = setTimeout(() => {
+          setSuccessModal(null);
           navigate("/sign-in");
-        }, 3500);
+        }, 2500);
       } else {
         setShowFormError(response.data?.message);
       }
@@ -113,20 +131,33 @@ function SignUpAccountVerification() {
       setTimeout(() => {
         // reset success and error states
         setShowFormError("");
-        setShowSuccessMessage("");
       }, 3000);
     }
   };
 
   return (
     <div
-      className={`w-full max-w-screen flex flex-col lg:flex-row justify-between lg:flex lg:justify-center lg:my-10 2xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
+      className={`w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-stretch lg:justify-center lg:gap-6 lg:px-6 lg:my-10 xl:gap-10 transition-opacity duration-[2500ms] ease-in-out ${
         fadeIn ? "opacity-100" : "opacity-0"
       }`}
     >
-      <div className="px-3">
+      {successModal && (
+        <AuthSuccessModal
+          title={t("sign_up.success_title")}
+          message={successModal.message}
+          buttonText={t("sign_up.success_button")}
+          onContinue={() => {
+            if (successTimerRef.current) {
+              clearTimeout(successTimerRef.current);
+            }
+            setSuccessModal(null);
+            navigate("/sign-in");
+          }}
+        />
+      )}
+      <div className="px-3 lg:px-0 lg:w-[48%] lg:min-w-0 lg:max-w-[600px]">
         <WapfiLogo />
-        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:gap-[40px] lg:self-center lg:mx-12 xl:mx-14 2xl:ml-32">
+        <div className="mx-auto flex flex-col items-center gap-[40px] w-full mb-12 max-w-[95%] md:text-[18px] md:max-w-[75%] lg:max-w-[511px] lg:w-full lg:px-4 lg:mx-auto lg:gap-[40px]">
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="w-full flex flex-col gap-1 self-stretch md:text-[18px]"
@@ -143,12 +174,6 @@ function SignUpAccountVerification() {
             {showFormError && (
               <p className="text-red-500 mb-3">
                 {showFormError || t("sign_up.error")}
-              </p>
-            )}
-
-            {showSuccessMessage && (
-              <p className="text-green-500 mb-3">
-                {showSuccessMessage || "sign_up.success"}
               </p>
             )}
 

@@ -1,11 +1,14 @@
-
-
 import { useEffect, useState } from "react";
-import UserAvatar from "../../common/UserAvatar";
 import { getUsers } from "../../../api/adminApi";
 import NairaIcon from "../../../assets/naira icon.svg";
+import UserAvatar from "../../common/UserAvatar";
 
-function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", filters }) {
+function UserManagementTable({
+  onUserClick,
+  searchTerm = "",
+  selectedDate = "",
+  filters,
+}) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -37,17 +40,25 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
       if (searchTerm) params.search = searchTerm;
       if (selectedDate) params.start_date = selectedDate;
 
-      
-      if (filters.tier) params.tier = parseInt(filters.tier.split(' ')[1], 10);
-      if (filters.kycStatus.includes("BVN Verified")) params.bvn_verified = true;
-      if (filters.kycStatus.includes("BVN Unverified")) params.bvn_verified = false;
-      if (filters.kycStatus.includes("NIN Verified")) params.nin_verified = true;
-      if (filters.kycStatus.includes("NIN Unverified")) params.nin_verified = false;
+      if (filters.tier) params.tier = parseInt(filters.tier.split(" ")[1], 10);
+      if (filters.kycStatus.includes("BVN Verified"))
+        params.bvn_verified = true;
+      if (filters.kycStatus.includes("BVN Unverified"))
+        params.bvn_verified = false;
+      if (filters.kycStatus.includes("NIN Verified"))
+        params.nin_verified = true;
+      if (filters.kycStatus.includes("NIN Unverified"))
+        params.nin_verified = false;
 
       const res = await getUsers(params);
 
       if (res.data) {
-        const { users: userData, total_users, total_pages, current_page } = res.data;
+        const {
+          users: userData,
+          total_users,
+          total_pages,
+          current_page,
+        } = res.data;
         const transformedUsers = (userData || []).map((user) => ({
           _id: user._id,
           full_name: user.full_name || "Unknown User",
@@ -59,7 +70,7 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
           loan_due_date: user.loan_due_date,
           profile_picture: user.profile_picture || null,
         }));
-        
+
         setUsers(transformedUsers);
         setPagination({
           currentPage: current_page,
@@ -85,38 +96,35 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
     }
   };
 
-  const handlePerPageChange = (e) => {
-    const newPerPage = parseInt(e.target.value);
-    setPerPage(newPerPage);
+  const handlePerPageChange = (newPerPage) => {
+    setPerPage(Number(newPerPage));
   };
 
   if (loading) return <div className="p-6 text-center">Loading users...</div>;
   if (error) return <div className="p-6 text-center text-red-500">{error}</div>;
 
   return (
-    <div className="overflow-x-auto">
+    <div className="w-full overflow-x-auto md:overflow-visible">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
               Name
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
               Total Loan Taken
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Outstanding Loan
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Amount Repaid
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Last Loan Date
+            <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sm:px-6">
+              <span className="sm:hidden">Due Date</span>
+              <span className="hidden sm:inline">Last Loan Date</span>
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Action
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Action
             </th>
           </tr>
@@ -124,14 +132,14 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
         <tbody className="bg-white divide-y divide-gray-200">
           {users.length === 0 ? (
             <tr>
-              <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
+              <td colSpan={6} className="px-6 py-4 text-center text-gray-500">
                 No users found.
               </td>
             </tr>
           ) : (
             users.map((user) => (
               <tr key={user._id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-3 py-4 sm:px-6">
                   <div className="flex items-center">
                     <UserAvatar user={user} />
                     <div className="ml-3">
@@ -142,25 +150,25 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 sm:px-6">
                   <div className="flex items-center gap-1">
                     <img src={NairaIcon} alt="naira icon" />
                     <span>{formatCurrency(user.total_loan_taken)}</span>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   <div className="flex items-center gap-1">
                     <img src={NairaIcon} alt="naira icon" />
                     <span>{formatCurrency(user.outstanding_loan)}</span>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   <div className="flex items-center gap-1">
                     <img src={NairaIcon} alt="naira icon" />
                     <span>{formatCurrency(user.amount_repaid)}</span>
                   </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-500 sm:px-6">
                   {user.loan_due_date
                     ? new Date(user.loan_due_date).toLocaleDateString("en-US", {
                         year: "numeric",
@@ -169,7 +177,7 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
                       })
                     : "No loans"}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <button
                     onClick={() => onUserClick(user)}
                     className="text-yellow-600 hover:text-yellow-900"
@@ -177,58 +185,85 @@ function UserManagementTable({ onUserClick, searchTerm = "", selectedDate = "", 
                     View
                   </button>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                  <button className="text-red-600 hover:text-red-900">
-                    Delete
-                  </button>
-                </td>
               </tr>
             ))
           )}
         </tbody>
       </table>
-      
+
       {/* Pagination */}
       {users.length > 0 && (
-        <div className="mt-6 flex items-center justify-between p-4">
-          <div className="flex items-center space-x-4">
-            <span className="text-sm text-gray-700">
-              Showing {(pagination.currentPage - 1) * perPage + 1} to{" "}
-              {Math.min(pagination.currentPage * perPage, pagination.totalUsers)}{" "}
-              of {pagination.totalUsers} results
-            </span>
-            <div className="flex items-center space-x-2">
-              <label className="text-sm text-gray-700">Per page:</label>
-              <select
-                value={perPage}
-                onChange={handlePerPageChange}
-                className="px-2 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value={5}>5</option>
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
-            </div>
-          </div>
-          <div className="flex items-center space-x-2">
+        <div className="mt-6 border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex items-center justify-between gap-3 sm:hidden">
             <button
+              type="button"
               onClick={() => handlePageChange(pagination.currentPage - 1)}
               disabled={pagination.currentPage <= 1}
-              className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Previous
             </button>
-            <span className="px-3 py-1 text-sm text-gray-700">
-              Page {pagination.currentPage} of {pagination.totalPages}
-            </span>
+
+            <div className="flex items-center">
+              <label className="sr-only">Per page</label>
+              <select
+                value={perPage}
+                onChange={(e) => handlePerPageChange(e.target.value)}
+                className="border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
+              >
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+
             <button
+              type="button"
               onClick={() => handlePageChange(pagination.currentPage + 1)}
               disabled={pagination.currentPage >= pagination.totalPages}
-              className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
             </button>
+          </div>
+
+          <div className="hidden sm:flex sm:items-center sm:justify-between">
+            <div>
+              <button
+                type="button"
+                onClick={() => handlePageChange(pagination.currentPage - 1)}
+                disabled={pagination.currentPage <= 1}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+            </div>
+
+            <div className="flex items-center">
+              <label className="text-sm text-gray-700 mr-2">Per page</label>
+              <select
+                value={perPage}
+                onChange={(e) => handlePerPageChange(e.target.value)}
+                className="border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:border-yellow-500"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => handlePageChange(pagination.currentPage + 1)}
+                disabled={pagination.currentPage >= pagination.totalPages}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
       )}
