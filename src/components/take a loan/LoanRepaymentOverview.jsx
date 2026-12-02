@@ -194,12 +194,10 @@ export default function LoanRepaymentOverview() {
               {t("loanRepaymentOverview.loanTerm")}
             </span>
             <span className="font-medium">
-              {loanDetails?.loan_term_months != null
-                ? `${loanDetails.loan_term_months} ${
-                    loanDetails.loan_term_months === 1
-                      ? t("loanRepaymentOverview.oneMonth")
-                      : t("loanRepaymentOverview.months")
-                  }`
+              {loanDetails?.repayment_schedule != null
+                ? `${loanDetails.repayment_schedule} ${t(
+                    "loanRepaymentOverview.days"
+                  )}`
                 : "N/A"}
             </span>
           </p>

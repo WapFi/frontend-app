@@ -120,7 +120,7 @@ function LoanDetails({ loanDetails }) {
               {t("loanDetails.term")}
             </p>
             <p className="text-[#222] font-medium text-[14px] md:text-[18px]">
-              {data.loan_term_months}
+              {data.repayment_schedule ? `${data.repayment_schedule} days` : "N/A"}
             </p>
           </div>
           <div>

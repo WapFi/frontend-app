@@ -65,7 +65,9 @@ function LoanApplications() {
           email: app.user?.identifier || "No email",
           phone: app.user?.phone || "No phone",
           amount: `₦ ${app.loan_amount?.toLocaleString() || "0"}`,
-          loanTerm: `${app.loan_term_months || 0} Months`,
+          repaymentSchedule: app.repayment_schedule
+            ? `${app.repayment_schedule} days`
+            : "N/A",
           reason: app.loan_purpose || "Not specified",
           date: app.application_date
             ? new Date(app.application_date).toLocaleDateString("en-US", {
@@ -310,7 +312,7 @@ function LoanApplications() {
                   Amount
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Loan Term
+                  Repayment Schedule
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Reason
@@ -350,7 +352,7 @@ function LoanApplications() {
                     {loan.amount}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {loan.loanTerm}
+                    {loan.repaymentSchedule}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {loan.reason}

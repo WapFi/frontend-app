@@ -339,7 +339,9 @@ export default function Step4Summary() {
             {t("loanStep3.repaymentScheduleLabel")}
           </span>
           <span className="font-medium">
-            {loanFormData.repayment_schedule || "N/A"}
+            {loanFormData.repayment_schedule
+              ? `${loanFormData.repayment_schedule} ${t("loanStep3.days")}`
+              : "N/A"}
           </span>
         </p>
       </div>

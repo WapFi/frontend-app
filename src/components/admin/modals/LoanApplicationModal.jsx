@@ -53,8 +53,10 @@ function LoanApplicationModal({ loan, onClose }) {
                 <span className="text-lg font-semibold text-gray-900">{loan.amount}</span>
               </div>
               <div className="flex justify-between items-center mb-2">
-                <span className="text-sm text-gray-600">3 Months</span>
-                <span className="text-sm text-gray-900">{loan.loanTerm}</span>
+                <span className="text-sm text-gray-600">Repayment schedule</span>
+                <span className="text-sm text-gray-900">
+                  {loan.repaymentSchedule}
+                </span>
               </div>
             </div>
 

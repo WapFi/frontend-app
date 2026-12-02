@@ -278,7 +278,7 @@
     "amount": "Amount",
     "repaymentProgress": "Repayment Progress",
     "repaymentHistory": "Repayment History",
-    "term": "Term",
+    "term": "Repayment Schedule",
     "startDate": "Start Date",
     "dueDate": "Due Date",
     "loanPurpose": "Loan Purpose:"
@@ -388,11 +388,10 @@
     },
     "repaymentScheduleLabel": "Select your preferred repayment schedule",
     "repaymentScheduleOptions": {
-      "Weekly": "Weekly",
-      "Bi-Weekly": "Bi-Weekly",
-      "Monthly": "Monthly",
-      "Bi-Monthly": "Bi-Monthly"
+      "14": "14 days",
+      "21": "21 days"
     },
+    "days": "days",
     "errors": {
       "repaymentMethodRequired": "Please select your repayment method.",
       "knowDropOffRequired": "Please indicate if you know where to pay.",
@@ -428,9 +427,8 @@
   "loanRepaymentOverview": {
     "title": "Loan Terms & Repayment Overview",
     "howMuchToBorrow": "How much would you like to borrow?",
-    "loanTerm": "Loan Repayment Term",
-    "oneMonth": "month",
-    "months": "months",
+    "loanTerm": "Repayment Schedule",
+    "days": "days",
     "monthlyRepayment": "Monthly Repayment (Plastics)",
     "totalPlastics": "Total Plastics to Repay",
     "disbursementTo": "Disbursement To",

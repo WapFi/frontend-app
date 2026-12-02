@@ -278,7 +278,7 @@
     "amount": "Adadin Kuɗi",
     "repaymentProgress": "Ci gaban Biyan Kuɗi",
     "repaymentHistory": "Tarihin Biyan Kuɗi",
-    "term": "Lokaci",
+    "term": "Tsarin Biyan Kuɗi",
     "startDate": "Ranar Fara",
     "dueDate": "Ranar Ƙarshe",
     "loanPurpose": "Manufar Lamuni:"
@@ -388,11 +388,10 @@
     },
     "repaymentScheduleLabel": "Zaɓi tsarin biyan kuɗin da kake so",
     "repaymentScheduleOptions": {
-      "Weekly": "A kowane mako",
-      "Bi-Weekly": "Kowane mako biyu",
-      "Monthly": "Kowane wata",
-      "Bi-Monthly": "Kowane wata biyu"
+      "14": "Kwana 14",
+      "21": "Kwana 21"
     },
+    "days": "kwana",
     "errors": {
       "repaymentMethodRequired": "Da fatan zaɓi hanyar biyan kuɗi.",
       "knowDropOffRequired": "Da fatan ka nuna idan ka san inda zaka biya.",
@@ -428,9 +427,8 @@
   "loanRepaymentOverview": {
     "title": "Sharuɗɗan Lamuni & Bayanin Biyan Kuɗi",
     "howMuchToBorrow": "Nawa kake son karɓa aro?",
-    "loanTerm": "Lokacin Biyan Lamuni",
-    "oneMonth": "wata",
-    "months": "watanni",
+    "loanTerm": "Tsarin Biyan Kuɗi",
+    "days": "kwana",
     "monthlyRepayment": "Biyan Kullum (Robobi)",
     "totalPlastics": "Jimlar Robobi da Za a Biya",
     "disbursementTo": "An Tura Zuwa",

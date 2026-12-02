@@ -1,9 +1,9 @@
 import axios from "axios";
 
 const instance = axios.create({
-  baseURL:
+  baseURL: "http://localhost:8070/api/v1",
  
-    "https://wapfi-backend-service-staging-718658406507.europe-west1.run.app/api/v1",
+    //"https://wapfi-backend-service-staging-718658406507.europe-west1.run.app/api/v1",
     
   headers: {
     "Content-Type": "application/json",
